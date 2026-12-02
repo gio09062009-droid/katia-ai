@@ -161,3 +161,9 @@ La revisión detallada está en AUDITORIA_WORKERS_KATIA_2026-12-02.md. Las propu
 - Confirmar que los controles deshabilitados y estados de error conservan contraste suficiente.
 
 **Alcance:** estas mejoras están solo en la rama de auditoría. La comprobación fue estática; no se afirma certificación WCAG ni prueba visual real en dispositivos.
+
+
+### Regiones anunciadas por lector de pantalla
+- El contenedor de conversación se marcó como role="log", aria-live="polite" y aria-relevant="additions".
+- El estado de Katia y los estados de carga/resultado de Office Studio se marcaron como regiones de estado educadas (polite).
+- La comprobación estática confirma que los controles del formulario tienen nombre accesible; quedan pruebas manuales con TalkBack para comprobar la calidad y frecuencia de los anuncios.
