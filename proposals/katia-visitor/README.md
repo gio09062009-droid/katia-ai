@@ -4,7 +4,8 @@ Estado: propuesta aislada, NO desplegada.
 ## Qué cambia
 - Limita el cuerpo de cada solicitud a 8 KiB mediante lectura de stream (no solo el encabezado Content-Length).
 - Añade rate limiting de 60 solicitudes por IP hasheada cada 60 segundos.
-- No almacena la IP en claro.
+- No almacena la IP en claro; guarda únicamente un hash SHA-256.
+- Limpia hashes cuyo intervalo expiró hace más de 24 horas cuando llega un nuevo evento de entrada.
 - Responde 429 con Retry-After cuando supera el límite.
 - Mantiene las rutas, nombres de eventos, campos de consentimiento y tablas actuales.
 - Conserva CORS limitado al dominio de Katia.
@@ -35,6 +36,6 @@ Estado: propuesta aislada, NO desplegada.
 
 ## Limitaciones conocidas
 - La limitación por IP puede afectar redes compartidas si muchos visitantes usan la misma conexión.
-- El hash de IP sigue siendo un identificador seudonimizado; debe tener una política de retención. Añadir limpieza automática del rate-limit table es un paso pendiente antes de producción.
+- El hash de IP sigue siendo un identificador seudonimizado. La limpieza oportunista ocurre en nuevos eventos de entrada; si no llegan nuevas entradas, no existe un cron que garantice una purga puntual. Para producción se recomienda un Scheduled Worker o tarea de mantenimiento.
 - La propuesta no incorpora eliminación de perfiles/visitas: eso requiere un flujo de verificación del titular y cambios coordinados con el frontend.
 - No se cambió el consentimiento ni se redactaron avisos legales.
