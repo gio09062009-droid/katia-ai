@@ -8,6 +8,7 @@
   const DB_NAME = "katia-avatar-livliv-v1";
   const STORE_NAME = "models";
   const MODEL_KEY = "katia-main";
+  const MODEL_URL = "https://raw.githubusercontent.com/gio09062009-droid/katia-ai/main/1202-efce68.livliv";
   let player = null;
   let playerModule = null;
   let talking = false;
@@ -97,50 +98,17 @@
     const wrap = document.querySelector(".katia-avatar-wrap");
     if (!wrap || $("katiaLivLivCanvas")) return;
     addStyle();
-
     const canvas = document.createElement("canvas");
     canvas.id = "katiaLivLivCanvas";
     canvas.setAttribute("aria-label", "Katia, avatar animado 2.5D");
-    canvas.hidden = true;
     wrap.appendChild(canvas);
-
-    const panel = document.createElement("section");
-    panel.className = "katia-livliv-panel";
-    panel.id = "katiaLivLivPanel";
-    panel.innerHTML = `
-      <div class="katia-livliv-head"><strong>✨ KATIA AVATAR 2.5D</strong><span aria-hidden="true">💜</span></div>
-      <div class="katia-livliv-row">
-        <button type="button" class="primary" id="katiaLivLivChoose">Cargar modelo .livliv</button>
-        <button type="button" id="katiaLivLivReset" hidden>Usar imagen clásica</button>
-      </div>
-      <input id="katiaLivLivFile" type="file" accept=".livliv,.zip,application/vnd.livliv.model+zip" hidden>
-      <p class="katia-livliv-status" id="katiaLivLivStatus" role="status">El avatar clásico sigue activo. Cargá el archivo de Katia para activar el modelo 2.5D.</p>
-      <div id="katiaLivLivExpressions" hidden>
-        <div class="katia-livliv-label">EXPRESIONES DISPONIBLES EN ESTE MODELO</div>
-        <div class="katia-livliv-row" id="katiaLivLivExpressionButtons"></div>
-        <div class="katia-livliv-label">MOVIMIENTOS</div>
-        <div class="katia-livliv-row" id="katiaLivLivActionButtons"></div>
-      </div>
-      <div class="katia-livliv-label">El modelo se guarda solo en este navegador y dispositivo.</div>
-    `;
-    wrap.closest(".left")?.querySelector(".orb-status")?.after(panel);
-
-    $("katiaLivLivChoose").addEventListener("click", () => $("katiaLivLivFile").click());
-    $("katiaLivLivFile").addEventListener("change", async (event) => {
-      const file = event.target.files && event.target.files[0];
-      event.target.value = "";
-      if (!file) return;
-      if (!/\.(livliv|zip)$/i.test(file.name)) {
-        status("Elegí el archivo .livliv que descargaste de LivLiv.");
-        return;
-      }
-      if (file.size > 25 * 1024 * 1024) {
-        status("El archivo supera el límite de 25 MB para esta versión.");
-        return;
-      }
-      await loadModel(file, true);
-    });
-    $("katiaLivLivReset").addEventListener("click", useClassicAvatar);
+    const oldAvatar = $("katiaAvatar");
+    if (oldAvatar) {
+      oldAvatar.hidden = true;
+      oldAvatar.style.setProperty("display", "none", "important");
+    }
+    wrap.style.backgroundImage = "none";
+    wrap.classList.add("katia-livliv-ready");
   }
 
   async function ensurePlayer() {
@@ -162,7 +130,7 @@
       canvas.hidden = true;
       document.querySelector(".katia-avatar-wrap")?.classList.remove("katia-livliv-ready");
       const fallback = $("katiaAvatar");
-      if (fallback) fallback.hidden = false;
+      if (fallback) { fallback.hidden = true; fallback.style.setProperty("display", "none", "important"); }
     };
     talkDriver = player.use({
       update(frame) {
@@ -213,8 +181,7 @@
     const canvas = $("katiaLivLivCanvas");
     const wrap = document.querySelector(".katia-avatar-wrap");
     const fallback = $("katiaAvatar");
-    const choose = $("katiaLivLivChoose");
-    if (choose) choose.disabled = true;
+
     status("⏳ Preparando el motor 2.5D...");
     try {
       const activePlayer = await ensurePlayer();
@@ -235,52 +202,20 @@
         wrap.classList.add("katia-livliv-ready");
       }
       if (info?.expressions?.some((item) => item.id === "smile")) activePlayer.setExpression("smile");
-      $("katiaLivLivReset").hidden = false;
-      renderControls(info);
-      if (save) {
-        try {
-          await storeModel(blob);
-          status("💜 Katia 2.5D está activa. Modelo guardado en este dispositivo.");
-        } catch (storageError) {
-          status("💜 Katia 2.5D está activa, pero no se pudo guardar. Tendrás que cargar el archivo otra vez si recargás la página.");
-        }
-      } else {
-        status("💜 Katia 2.5D está activa.");
-      }
+      if (info?.expressions?.some((item) => item.id === "smile")) activePlayer.setExpression("smile");
+      status("💜 Katia 2.5D está activa.");
     } catch (error) {
       console.error("Katia LivLiv:", error);
       canvas.hidden = true;
       wrap?.classList.remove("katia-livliv-ready");
-      if (fallback) fallback.hidden = false;
-      status("No se pudo cargar el modelo: " + (error.message || "Error desconocido") + ". El avatar clásico sigue disponible.");
+      if (fallback) { fallback.hidden = true; fallback.style.setProperty("display", "none", "important"); }
+      status("No se pudo cargar el avatar 2.5D: " + (error.message || "Error desconocido") + ". Revisá la conexión e intentá recargar.");
     } finally {
       loadBusy = false;
-      if (choose) choose.disabled = false;
+
     }
   }
 
-  async function useClassicAvatar() {
-    try { await removeStoredModel(); } catch (error) { console.warn("Katia: no se pudo borrar el modelo local.", error); }
-    talking = false;
-    if (player) {
-      try { player.dispose(); } catch (error) { console.warn(error); }
-      player = null;
-      playerModule = null;
-      talkDriver = null;
-    }
-    const canvas = $("katiaLivLivCanvas");
-    if (canvas) canvas.hidden = true;
-    document.querySelector(".katia-avatar-wrap")?.classList.remove("katia-livliv-ready");
-    const fallback = $("katiaAvatar");
-    if (fallback) {
-      fallback.hidden = false;
-      fallback.style.removeProperty("display");
-    }
-    if (wrap) wrap.style.backgroundImage = "none";
-    $("katiaLivLivExpressions").hidden = true;
-    $("katiaLivLivReset").hidden = true;
-    status("Volviste al avatar clásico. El modelo 2.5D se quitó de este dispositivo.");
-  }
 
   window.katiaLivLivSetTalking = (active) => { talking = !!active; };
 
@@ -297,8 +232,12 @@
       const originalEmotion = window.cambiarExpresionKatia;
       window.cambiarExpresionKatia = function (emotion) {
         if (player) {
-          const smileStates = ["feliz", "sonrojada", "juguetona"];
-          player.setExpression(smileStates.includes(emotion) ? "smile" : null);
+          const smileStates = ["feliz", "sonrojada", "juguetona", "alegre", "amor", "agradecida"];
+          const neutralStates = ["pensando", "neutral", "seria", "triste", "enojada", "sorprendida", "curiosa"];
+          if (smileStates.includes(String(emotion).toLowerCase())) player.setExpression("smile");
+          else if (neutralStates.includes(String(emotion).toLowerCase())) player.setExpression(null);
+          if (["pensando", "curiosa", "sorprendida"].includes(String(emotion).toLowerCase())) player.act("tilt");
+          else if (["feliz", "juguetona", "alegre"].includes(String(emotion).toLowerCase())) player.act("nod");
           return true;
         }
         return originalEmotion.apply(this, arguments);
@@ -311,11 +250,10 @@
     buildUi();
     connectSpeechState();
     try {
-      const saved = await readModel();
-      if (saved) await loadModel(saved, false);
+      await loadModel(MODEL_URL, false);
     } catch (error) {
-      console.warn("Katia: no se pudo recuperar el avatar 2.5D guardado.", error);
-      status("El avatar clásico está activo. Si querés, podés volver a cargar el archivo .livliv.");
+      console.error("Katia: error al iniciar avatar predeterminado.", error);
+      status("No se pudo iniciar el avatar 2.5D. Revisá la conexión y recargá la página.");
     }
   }
 
