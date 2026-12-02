@@ -17,7 +17,7 @@ async function hmacSha256Hex(secret, value) {
 /** La IP solo se usa en memoria para calcular HMAC; nunca se persiste en claro. */
 export async function checkSessionCreationLimit(request, env, db) {
   const secret = env.KATIA_MEMORY_RATE_LIMIT_SECRET;
-  if (typeof secret !== "string" || secret.length < 32) {
+  if (typeof secret !== "string" || new TextEncoder().encode(secret).byteLength < 32) {
     throw new Error("RATE_LIMIT_SECRET_NOT_CONFIGURED");
   }
   const ip = request.headers.get("CF-Connecting-IP");
@@ -34,9 +34,9 @@ export async function checkSessionCreationLimit(request, env, db) {
   ].join(" ");
   const result = await db.prepare(sql)
     .bind(ipHash, WINDOW_SECONDS, MAX_ATTEMPTS + 1, WINDOW_SECONDS)
-    .all();
+    .first();
 
-  const attempts = Number(result?.results?.[0]?.attempts);
+  const attempts = Number(result?.attempts);
   if (!Number.isInteger(attempts) || attempts < 1) {
     throw new Error("RATE_LIMIT_RESULT_INVALID");
   }
