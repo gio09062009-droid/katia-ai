@@ -24,7 +24,7 @@ El navegador genera identificadores de visitante y de visita. El código envía 
 - Modelo del dispositivo, sistema operativo y navegador, cuando el navegador los proporciona.
 - La hora de entrada/salida y duración se gestionan en el servicio de registro; la salida puede no llegar si se pierde la conexión.
 
-El consentimiento actual menciona nombre, hora y datos técnicos, pero no enlaza a una política completa ni explica suficientemente los identificadores y latidos periódicos.
+En la rama de auditoría se actualizó el aviso a la versión visitor-privacy-2: explica los identificadores aleatorios, los datos técnicos disponibles, el heartbeat aproximado cada 25 segundos, el procesamiento mediante Cloudflare Workers/D1 y que el consentimiento de visitas no cubre el contenido del chat/documentos. El Worker activo todavía exige visitor-privacy-1; por eso el nuevo texto no debe publicarse hasta desplegar primero un Worker compatible que acepte ambas versiones. La política completa y el canal de solicitudes siguen pendientes.
 
 ### Datos guardados en el navegador
 El código guarda en `localStorage` elementos como:
