@@ -171,6 +171,11 @@ export default {
       }
 
       if (event === "entry") {
+        // Limpia hashes de IP cuyo intervalo de rate limit ya expiró hace más de 24 h.
+        await env.DB.prepare(
+          "DELETE FROM visitor_rate_limits WHERE window_start < unixepoch() - 86400"
+        ).run();
+
         const name = clean(data.displayName, 60);
         if (name.length < 2) {
           return json({ error: "Ingresá un nombre de al menos 2 caracteres" }, 400, cors);
