@@ -67,3 +67,17 @@ Por seguridad, no se ejecutaron escrituras ni pruebas de integración contra kat
 - Cloudflare D1 Query Best Practices: https://developers.cloudflare.com/d1/best-practices/query-d1/
 
 **Conclusión:** Katia Brain ya tiene limitación de solicitudes para chat/tutor/autenticación y controles de timeout. La mejora más importante es hacer que la lectura del cuerpo sea realmente acotada por stream y mover el rate limit antes del parseo. No se desplegó ningún cambio.
+
+
+## Módulo de lectura acotada propuesto
+
+El archivo read-json-limited.js contiene una implementación de lectura incremental del stream. Es una propuesta reutilizable, no está conectada al Worker desplegado.
+
+Pruebas locales realizadas con Node:
+- JSON válido: aprobado.
+- Cuerpo que supera el límite sin depender de Content-Length: rechazado.
+- JSON malformado: rechazado.
+- Content-Length no numérico: rechazado.
+- Sintaxis JavaScript: aprobada.
+
+La prueba local no equivale a probar el runtime de Cloudflare Workers ni sustituye pruebas de integración en un Worker aislado.
