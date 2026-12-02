@@ -42,3 +42,9 @@ Entorno: pendiente de ejecución con el código revisado y una D1 aislada de sta
 - Prueba de migración y UPSERT contra SQLite/D1 de staging: pendiente.
 - Prueba desde frontend real en staging: pendiente.
 - Producción: sin cambios.
+
+## Pruebas locales aisladas realizadas después del refuerzo
+- HMAC-SHA-256 con Node: **aprobada** para estabilidad, separación por secreto y rechazo de secreto corto.
+- UPSERT `RETURNING` con SQLite: **aprobada** para incremento 1→2, reinicio de ventana expirada e índice de limpieza.
+
+Estas pruebas cubren la primitiva HMAC y la sentencia SQL, no la ejecución completa del Worker. No se afirma que el código completo haya pasado pruebas de integración.
