@@ -372,3 +372,21 @@ Se revisaron `index.html`, `assets/katia-livliv.js` y la carga de dependencias d
 **Validación realizada:** inspección estática de los puntos de carga y comprobación de que los cambios quedaron en la rama aislada. No se ejecutó una prueba Lighthouse ni una medición real en Chrome Android desde este entorno; por eso no se atribuyen porcentajes ni milisegundos de mejora. Queda pendiente la prueba manual en teléfono con caché fría y caliente, red lenta, apertura de Office Studio y recuperación tras pérdida de WebGL.
 
 **Resultado:** optimización inicial aplicada en la rama de auditoría; pendiente validación de rendimiento en dispositivo real. Producción (`main`), Workers y bases de datos permanecen intactos.
+
+## Punto 13/20: contraste de colores (2026-12-02)
+
+Se inspeccionaron los estilos de `index.html` y `assets/katia-enhancements.css` para los temas claro y oscuro. Se detectaron textos secundarios con contraste por debajo de AA en superficies claras, especialmente el placeholder del chat (3.04:1) y el texto pequeño de cabecera/proveedor sobre el fondo de mensajes (4.43:1).
+
+**Ajustes aplicados en la rama de auditoría:**
+- Texto pequeño de cabecera/proveedor: `#806d96` → `#705d84`.
+- Placeholder del chat: `#9b88ad` → `#756483`.
+- Pie de página: `#806d96` → `#705d84`.
+- Tema oscuro: se estableció `#a994bd` para los estados secundarios del avatar, subtítulos del chat, estado del proveedor y pie.
+
+**Contrastes representativos después del ajuste:** 5.61:1 para el texto pequeño sobre `#fcf9ff`; 5.07:1 para el placeholder sobre `#faf7ff`; 5.02:1 para el pie sobre `#f3eaff`; y 6.31:1 para texto secundario sobre `#21152f`. Los pares principales ya favorables se conservaron.
+
+**Elementos conservados:** identidad violeta, fondos, botones, modelo LivLiv, canvas, animaciones y funciones. No se modificaron Workers ni bases de datos.
+
+**Límites:** son mediciones estáticas de pares representativos, no una certificación WCAG completa. Queda pendiente revisar degradados, transparencias, hover, disabled, focus, errores, controles externos de LivLiv y la experiencia visual en Chrome/TalkBack Android.
+
+**Resultado:** mejoras de contraste aplicadas y documentadas en la rama de auditoría. Producción (`main`) permanece intacta.
