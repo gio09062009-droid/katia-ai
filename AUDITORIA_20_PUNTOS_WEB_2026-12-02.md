@@ -123,7 +123,7 @@ Se revisaron en modo lectura los Workers katia-memory y katia-braine, además de
 - El entorno security-lab no tiene bindings configurados y no existe una D1 aislada disponible; no se hicieron pruebas de integración contra la D1 productiva.
 - Los logs de Katia Brain están habilitados y persistidos; la redacción de query string está desactivada. Se recomienda revisar retención y evitar datos sensibles en URLs.
 
-La revisión detallada está en AUDITORIA_WORKERS_KATIA_2026-12-02.md. Las propuestas de código están en proposals/katia-memory y proposals/katia-brain.
+La revisión detallada está en AUDITORIA_WORKERS_KATIA_2026-12-02.md. Las propuestas de código están en proposals/katia-memory, proposals/katia-visitor, proposals/katia-brain y proposals/katia-braine.
 
 
 ### Accesibilidad de teclado y movimiento (2026-12-02)
