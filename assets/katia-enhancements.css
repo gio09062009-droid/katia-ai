@@ -142,3 +142,55 @@ body.katia-dark .provider-status,
 body.katia-dark footer {
   color: #a994bd;
 }
+
+
+/* Responsive 14/20: refuerzo para móviles y tablets, sin alterar el diseño de escritorio. */
+@media (max-width: 900px) {
+  .app { width: 100%; max-width: 100%; }
+  main.chat-main { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .left, .chat-panel { min-width: 0; }
+  .chat-panel { width: 100%; }
+}
+
+@media (max-width: 760px) {
+  .app {
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+  header { flex-wrap: wrap; align-items: center; row-gap: 10px; }
+  .header-actions { width: 100%; justify-content: flex-end; gap: 8px; }
+  .header-actions .office-open { margin-right: auto; min-height: 44px; }
+  .header-actions .icon-btn {
+    min-width: 44px; min-height: 44px; display: inline-grid; place-items: center;
+  }
+  .main-nav {
+    padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
+    gap: 2px;
+  }
+  .nav-btn {
+    min-width: 0; min-height: 48px; padding: 6px 2px;
+    font-size: 10px; line-height: 1.15; justify-content: center;
+  }
+  .nav-btn span { font-size: 17px; line-height: 1; }
+  .quick-actions button, .tool-btn, .office-close, .office-open,
+  .tutor-primary, .tutor-secondary, .office-primary,
+  .drawer button.action, .filter-btn { min-height: 44px; }
+  .search-bar, .search-bar input { min-width: 0; }
+  .skills-grid { grid-template-columns: minmax(0, 1fr); }
+  .message { max-width: 92%; }
+  .office-head { flex-wrap: wrap; }
+  .office-head > div { min-width: 0; }
+  .office-wrap, .drawer { width: 100%; max-width: 100%; }
+}
+
+@media (max-width: 380px) {
+  .app { padding-left: 10px; padding-right: 10px; }
+  .brand h1 { font-size: 17px; }
+  .brand small { letter-spacing: 1px; }
+  .header-actions .office-open { font-size: 11px; padding: 10px; }
+  .nav-btn { font-size: 9px; }
+  .nav-btn span { font-size: 15px; }
+  .office-wrap, .drawer { padding: 12px; }
+  #visitorGate .visitor-card { padding: 20px; }
+}
