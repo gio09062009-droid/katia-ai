@@ -9,17 +9,17 @@
 | 2 | Política de privacidad | En revisión | Borrador ampliado con hallazgos reales de Workers y D1. Falta definir conservación, eliminación y revisar con persona adulta. |
 | 3 | HTTPS | Correcto en código | La web usa URL HTTPS y los CDN externos observados también usan HTTPS. No se hizo una prueba TLS exhaustiva. |
 | 4 | Aviso de cookies | Condicional | No se encontró uso directo de `document.cookie` en el HTML revisado. No afirmar que ningún proveedor usa cookies/logs sin revisar sus condiciones. |
-| 5 | Meta title/description | Mejorable | Existe `<title>Katia AI 💜</title>`, pero no meta description ni metadatos sociales Open Graph/Twitter. |
-| 6 | Schema | Pendiente | No se encontró JSON-LD. Se puede añadir un esquema sencillo de aplicación web sin inventar precio, reseñas ni datos del responsable. |
-| 7 | Sitemap/robots.txt | Pendiente | No existen `sitemap.xml` ni `robots.txt` en la rama auditada. |
+| 5 | Meta title/description | Preparado en rama | Se añadió meta description, canonical, Open Graph y Twitter metadata; el título sigue siendo Katia AI. |
+| 6 | Schema | Preparado en rama | Se añadió JSON-LD `SoftwareApplication` mínimo; JSON validado y sin precios ni reseñas inventadas. |
+| 7 | Sitemap/robots.txt | Preparado en rama | Se añadieron `sitemap.xml` y `robots.txt` para la URL pública de Katia AI. |
 | 8 | Google Business Profile | No aplica | Katia es una aplicación web, no una sede o negocio local que necesite ficha física. |
-| 9 | Favicon | Pendiente | No se encontró enlace a favicon ni archivo de favicon en la raíz. |
+| 9 | Favicon | Preparado en rama | Se añadió `assets/favicon.svg` y se enlazó desde la página principal y la 404. |
 | 10 | Alt de imágenes | Correcto en HTML | Los dos elementos `<img>` encontrados incluyen texto alternativo. |
 | 11 | Imágenes comprimidas | Parcial | El avatar usa WebP y el archivo local existe. No se midió calidad visual ni se hizo una auditoría completa de todos los recursos. |
 | 12 | Velocidad | Pendiente de medición | Se cargan siete bibliotecas externas de documentos de forma síncrona. Conviene medir antes de cambiar la carga para no romper Office Studio. |
 | 13 | Contraste | Pendiente de prueba | No se ejecutó una prueba automatizada de contraste WCAG. |
 | 14 | Diseño móvil | Parcialmente correcto | Hay meta viewport, estilos flexibles y media queries hasta 760 px. Falta prueba funcional en varios tamaños/dispositivos. |
-| 15 | Página 404 | Pendiente | No existe `404.html` en la rama auditada. |
+| 15 | Página 404 | Preparado en rama | Se añadió `404.html` con diseño adaptable y enlace de regreso a Katia. |
 | 16 | Enlaces rotos | Parcial | Los seis recursos locales principales referenciados (avatar y cinco scripts) existen. No hay enlaces HTML `<a>` en el documento; no se probaron todos los endpoints externos en ejecución. |
 | 17 | Anti-spam | Pendiente | Hay un formulario de registro de visitante. No se encontró CAPTCHA/honeypot ni rate limit en el Worker de visitantes revisado. |
 | 18 | Botón WhatsApp | No necesario por defecto | No se encontró enlace WhatsApp. Es opcional para una aplicación de IA; no conviene añadirlo sin un canal de soporte definido. |
@@ -44,3 +44,14 @@ En la rama auditada se encontraron:
 
 ## Límites
 Este documento no sustituye pruebas con Lighthouse, axe, lectores de pantalla, pruebas reales en Android ni revisión legal. La auditoría no modificó la rama principal ni la web publicada.
+
+## Correcciones preparadas después de la auditoría inicial
+En `web-quality/phase-1-audit` se añadieron y verificaron:
+- Metadatos SEO básicos, canonical, Open Graph y Twitter en `index.html`.
+- JSON-LD `SoftwareApplication`; el bloque se volvió a leer desde GitHub y se validó como JSON.
+- `assets/favicon.svg`.
+- `robots.txt`.
+- `sitemap.xml`.
+- `404.html`.
+
+Estas correcciones están únicamente en la rama de auditoría. No se publicaron ni se integraron en `main`. Las comprobaciones estáticas confirmaron que los archivos existen en GitHub y que las referencias principales coinciden. Aún falta probar la página 404 y los metadatos una vez desplegados en un entorno de prueba.
