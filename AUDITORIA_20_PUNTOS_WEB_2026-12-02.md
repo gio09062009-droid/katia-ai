@@ -17,7 +17,7 @@
 | 10 | Alt de imágenes | Correcto en HTML | Los dos elementos `<img>` encontrados incluyen texto alternativo. |
 | 11 | Imágenes comprimidas | Parcial | El avatar usa WebP y el archivo local existe. No se midió calidad visual ni se hizo una auditoría completa de todos los recursos. |
 | 12 | Velocidad | Riesgo identificado | Siete bibliotecas externas de documentos se cargan sin `defer` en el `<head>` y pueden retrasar el primer render. No se midió aún con Lighthouse/Pagespeed. |
-| 13 | Contraste | Riesgo identificado | El color secundario `#806d96` sobre el fondo claro `#f3eaff` da aproximadamente 3.97:1, por debajo del 4.5:1 requerido para texto normal WCAG AA. Requiere auditoría de todos los estados y fondos. |
+| 13 | Contraste | Riesgo identificado | Hay pares con contraste insuficiente: `#806d96` sobre `#f3eaff` ≈ 3.97:1 y `#d8c5e8` sobre la tarjeta blanca de Skills ≈ 1.61:1. Ambos quedan por debajo del 4.5:1 requerido para texto normal WCAG AA. Requiere auditoría de todos los estados y fondos. |
 | 14 | Diseño móvil | Parcialmente correcto | Hay meta viewport, estilos flexibles y media queries hasta 760 px. Falta prueba funcional en varios tamaños/dispositivos. |
 | 15 | Página 404 | Preparado en rama | Se añadió `404.html` con diseño adaptable y enlace de regreso a Katia. |
 | 16 | Enlaces rotos | Parcial | Los seis recursos locales principales referenciados (avatar y cinco scripts) existen. No hay enlaces HTML `<a>` en el documento; no se probaron todos los endpoints externos en ejecución. |
@@ -70,7 +70,12 @@ No se cambió su carga porque hay dependencias entre bibliotecas y eventos inlin
 ### Contraste
 Cálculo preliminar de contraste WCAG:
 - `#806d96` sobre `#f3eaff`: **3.97:1** (no alcanza 4.5:1 para texto normal).
+- `#d8c5e8` sobre `#ffffff` (descripción de tarjetas Skills): **1.61:1** (fallo severo para texto normal).
+- `#806d96` sobre `#130c20` (texto secundario de Office Studio): **4.13:1** (no alcanza 4.5:1).
 - `#302044` sobre `#f3eaff`: **12.73:1** (alcanza AA).
 - Blanco sobre `#9333ea`: **5.38:1** (alcanza AA).
 
 El color secundario también se usa en la navegación oscura; hace falta definir tokens distintos para superficies claras y oscuras, en lugar de oscurecer o aclarar globalmente el mismo color. Estos cálculos son una comprobación de pares conocidos, no una auditoría completa de contraste en todos los componentes, estados, transparencias y tamaños de texto.
+
+### Recomendación de corrección visual
+No cambiar `--muted` globalmente sin revisar los contextos: se usa tanto en tarjetas claras como en paneles oscuros. Preparar tokens separados para texto secundario en superficies claras y oscuras, y corregir especialmente la descripción de Skills, cuyo color actual es demasiado claro para la tarjeta blanca. Mantener las pruebas de contraste para texto normal (4.5:1), texto grande (3:1), controles, bordes y estados de foco.
