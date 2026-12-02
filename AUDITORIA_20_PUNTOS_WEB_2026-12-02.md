@@ -357,3 +357,18 @@ Revisión estática de los recursos visuales referenciados por `index.html` y de
 **Decisión:** no se modificaron ni recomprimieron imágenes porque los recursos raster locales ya son muy ligeros y la experiencia visual depende del modelo 2.5D. Se evita un cambio sin beneficio medible. Queda pendiente medir tiempos reales de descarga/renderizado en Android y revisar el comportamiento con red lenta; esta revisión de archivos no equivale a una prueba Lighthouse.
 
 **Resultado:** sin cambios de recursos necesarios en esta etapa; optimización estática favorable para los archivos visuales locales revisados. Producción, LivLiv y Workers no se modificaron.
+
+## Punto 12/20: velocidad de carga y rendimiento inicial (2026-12-02)
+
+Se revisaron `index.html`, `assets/katia-livliv.js` y la carga de dependencias de Office Studio en la rama `web-quality/phase-1-audit`.
+
+**Cambios aplicados en la rama de auditoría:**
+- Se conservaron las siete bibliotecas de Office Studio fuera de la carga inicial; se descargan cuando el usuario abre Office Studio. Los controles de documentos esperan a que las bibliotecas estén listas y muestran un error recuperable si falla la descarga.
+- Se añadieron conexiones anticipadas (`preconnect`) a `cdn.jsdelivr.net` y `raw.githubusercontent.com`, orígenes usados por el reproductor y el modelo 2.5D.
+- Se reprogramó el inicio de LivLiv para que espere dos ciclos de `requestAnimationFrame` y, cuando el navegador lo permite, un periodo de inactividad con límite de 1.2 segundos. En navegadores sin `requestIdleCallback` se utiliza un retraso breve de respaldo. Así el contenido principal tiene oportunidad de pintarse antes de iniciar WebGL y la carga del modelo.
+
+**Elementos conservados:** modelo `1202-efce68.livliv`, identidad visual, canvas, sincronización de voz, expresiones, acciones y controles del avatar. No se redujo la calidad del personaje ni se modificó el Worker.
+
+**Validación realizada:** inspección estática de los puntos de carga y comprobación de que los cambios quedaron en la rama aislada. No se ejecutó una prueba Lighthouse ni una medición real en Chrome Android desde este entorno; por eso no se atribuyen porcentajes ni milisegundos de mejora. Queda pendiente la prueba manual en teléfono con caché fría y caliente, red lenta, apertura de Office Studio y recuperación tras pérdida de WebGL.
+
+**Resultado:** optimización inicial aplicada en la rama de auditoría; pendiente validación de rendimiento en dispositivo real. Producción (`main`), Workers y bases de datos permanecen intactos.
