@@ -472,6 +472,7 @@ footer{color:#806d96}
 </section>
 
 <div class="app">
+ <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 <header>
  <div class="brand">
   <div class="brand-icon"><img src="assets/katia-avatar.webp" alt="Katia"></div>
@@ -486,7 +487,7 @@ footer{color:#806d96}
 
 <!-- ==================== SECCIÓN CHAT ==================== -->
 <section id="section-chat" class="section active">
- <main class="chat-main">
+ <main class="chat-main" id="main-content" tabindex="-1">
   <section class="left">
    <div class="orb-area">
     <div class="orb-ring"></div>
@@ -519,7 +520,7 @@ footer{color:#806d96}
    <div class="messages" id="messages"></div>
    <div class="composer">
     <button class="mic-btn" id="micButton" onclick="alternarMicrofono()">🎙️</button>
-    <input id="userInput" placeholder="Escribile algo a Katia..." autocomplete="off">
+    <input id="userInput" aria-label="Mensaje para Katia" placeholder="Escribile algo a Katia..." autocomplete="off">
     <button class="send-btn" id="sendButton" onclick="enviarMensaje()">➤</button>
    </div>
   </section>
@@ -541,8 +542,8 @@ footer{color:#806d96}
  </div>
 
  <div class="search-bar">
-  <input id="skillsSearch" placeholder="Buscar en mis Skills..." oninput="filtrarSkillsLocales()">
-  <select id="skillsFilter" onchange="filtrarSkillsLocales()">
+  <input id="skillsSearch" aria-label="Buscar en mis Skills" placeholder="Buscar en mis Skills..." oninput="filtrarSkillsLocales()">
+  <select id="skillsFilter" aria-label="Filtrar Skills instaladas" onchange="filtrarSkillsLocales()">
    <option value="all">Todas</option>
    <option value="active">Activas</option>
    <option value="inactive">Inactivas</option>
@@ -568,8 +569,8 @@ footer{color:#806d96}
  </div>
 
  <div class="search-bar">
-  <input id="storeSearch" placeholder="Buscar Skills..." oninput="filtrarStore()">
-  <select id="storeCategory" onchange="filtrarStore()">
+  <input id="storeSearch" aria-label="Buscar Skills en la tienda" placeholder="Buscar Skills..." oninput="filtrarStore()">
+  <select id="storeCategory" aria-label="Filtrar por categoría de Skill" onchange="filtrarStore()">
    <option value="all">Todas las categorías</option>
    <option value="productivity">Productividad</option>
    <option value="creative">Creatividad</option>
@@ -690,7 +691,7 @@ footer{color:#806d96}
 
 <!-- NAVEGACIÓN INFERIOR -->
 <nav class="main-nav">
- <button class="nav-btn active" data-section="chat" onclick="cambiarSeccion('chat')">
+ <button class="nav-btn active" aria-current="page" data-section="chat" onclick="cambiarSeccion('chat')">
   <span>💬</span>Chat
  </button>
  <button class="nav-btn" data-section="tutor" onclick="cambiarSeccion('tutor')">
@@ -711,7 +712,7 @@ footer{color:#806d96}
 </nav>
 
 <!-- OVERLAYS ORIGINALES -->
-<div class="overlay" id="overlay" onclick="cerrarPanel(event)">
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="panelTitle" tabindex="-1" aria-hidden="true" onclick="cerrarPanel(event)">
  <aside class="drawer" onclick="event.stopPropagation()">
   <div class="office-head">
    <h2 id="panelTitle">Configuración</h2>
@@ -721,11 +722,11 @@ footer{color:#806d96}
  </aside>
 </div>
 
-<div class="office-overlay" id="officeOverlay">
+<div class="office-overlay" id="officeOverlay" role="dialog" aria-modal="true" aria-labelledby="officeTitle" tabindex="-1" aria-hidden="true">
  <div class="office-wrap">
   <div class="office-head">
    <div>
-    <h2>🏢 Katia Office Studio</h2>
+    <h2 id="officeTitle">🏢 Katia Office Studio</h2>
     <p>Crear, leer, comprender, analizar y modificar documentos.</p>
    </div>
    <button class="office-close" onclick="cerrarOffice()">✕ Cerrar</button>
@@ -748,11 +749,11 @@ footer{color:#806d96}
   <div class="document-panel">
    <h3>🧠 2. Inteligencia documental</h3>
    <div class="office-field">
-    <label>¿Qué querés que haga Katia?</label>
+    <label for="documentPrompt">¿Qué querés que haga Katia?</label>
     <textarea id="documentPrompt" placeholder="Ejemplo: Analizá este documento, explicame sus ideas principales y señalá qué debería mejorar."></textarea>
    </div>
    <div class="office-field">
-    <label>Modo de trabajo</label>
+    <label for="documentMode">Modo de trabajo</label>
     <select id="documentMode" onchange="actualizarDescripcionModo()">
      <option value="auto">✨ Análisis inteligente</option>
      <option value="parts">🧠 Análisis profundo por partes</option>
@@ -775,7 +776,7 @@ footer{color:#806d96}
    <p class="small-note">Describí lo que necesitás y Katia preparará el contenido para crear el archivo.</p>
    <div class="office-grid">
     <div class="office-field">
-     <label>Tipo de archivo</label>
+     <label for="newFileType">Tipo de archivo</label>
      <select id="newFileType" onchange="actualizarOpcionesCreacion()">
       <option value="docx">Word (.docx)</option>
       <option value="xlsx">Excel (.xlsx)</option>
@@ -784,7 +785,7 @@ footer{color:#806d96}
      </select>
     </div>
     <div class="office-field">
-     <label>Nombre del archivo</label>
+     <label for="newFileName">Nombre del archivo</label>
      <input id="newFileName" placeholder="Mi documento">
     </div>
    </div>
@@ -792,7 +793,7 @@ footer{color:#806d96}
    <div id="pptxOptions" style="display:none">
     <div class="office-grid">
      <div class="office-field">
-      <label>Estilo de presentación</label>
+      <label for="pptxTheme">Estilo de presentación</label>
       <select id="pptxTheme">
        <option value="purple">Violeta futurista</option>
        <option value="blue">Azul profesional</option>
@@ -802,7 +803,7 @@ footer{color:#806d96}
       </select>
      </div>
      <div class="office-field">
-      <label>Diseño de diapositivas</label>
+      <label for="pptxLayout">Diseño de diapositivas</label>
       <select id="pptxLayout">
        <option value="modern">Moderno</option>
        <option value="minimal">Minimalista</option>
@@ -814,7 +815,7 @@ footer{color:#806d96}
 
    <div id="xlsxOptions" style="display:none">
     <div class="office-field">
-     <label>Estilo de tabla</label>
+     <label for="xlsxStyle">Estilo de tabla</label>
      <select id="xlsxStyle">
       <option value="purple">Violeta</option>
       <option value="blue">Azul profesional</option>
@@ -826,7 +827,7 @@ footer{color:#806d96}
    </div>
 
    <div class="office-field">
-    <label>Contenido e instrucciones</label>
+    <label for="newFileContent">Contenido e instrucciones</label>
     <textarea id="newFileContent" placeholder="Describí qué querés crear..."></textarea>
    </div>
    <button class="office-primary" id="createButton" onclick="crearDocumentoNuevo()">🚀 Crear archivo con Katia</button>
@@ -1847,12 +1848,12 @@ function abrirConfiguracion(){
  const brainV2 = brainV2Activo();
  document.getElementById("panelContent").innerHTML=`
  <h3>⚙️ Configuración</h3>
- <label>¿Cómo querés que te llame Katia?</label>
+ <label for="userNameInput">¿Cómo querés que te llame Katia?</label>
  <input id="userNameInput" placeholder="Tu nombre">
  <button class="action" onclick="guardarNombre()">Guardar nombre</button>
  <hr style="border-color:#ffffff22;margin:20px 0">
  <div class="provider-box">
-  <label>🧠 Proveedor de inteligencia artificial</label>
+  <label for="providerSelect">🧠 Proveedor de inteligencia artificial</label>
   <select id="providerSelect">
    <option value="auto">Automático (Groq + Gemini)</option>
    <option value="groq">Groq</option>
@@ -1863,7 +1864,7 @@ function abrirConfiguracion(){
  </div>
  <hr style="border-color:#ffffff22;margin:20px 0">
  <div class="provider-box">
-  <label>🧠 Cerebro de Katia</label>
+  <label for="brainV2Select">🧠 Cerebro de Katia</label>
   <select id="brainV2Select">
    <option value="off">Katia 3.1 (V1) — original</option>
    <option value="on">Brain V2 — experimental</option>
