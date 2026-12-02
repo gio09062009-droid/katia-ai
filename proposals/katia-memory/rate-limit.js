@@ -1,0 +1,51 @@
+// Propuesta aislada para katia-memory. No está integrada ni desplegada.
+// Requiere un secreto Worker dedicado: KATIA_MEMORY_RATE_LIMIT_SECRET (>= 32 caracteres).
+
+const WINDOW_SECONDS = 60 * 60;
+const MAX_ATTEMPTS = 10;
+
+async function hmacSha256Hex(secret, value) {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw", encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(value));
+  return [...new Uint8Array(signature)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** La IP solo se usa en memoria para calcular HMAC; nunca se persiste en claro. */
+export async function checkSessionCreationLimit(request, env, db) {
+  const secret = env.KATIA_MEMORY_RATE_LIMIT_SECRET;
+  if (typeof secret !== "string" || secret.length < 32) {
+    throw new Error("RATE_LIMIT_SECRET_NOT_CONFIGURED");
+  }
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) throw new Error("CLIENT_IP_UNAVAILABLE");
+
+  const ipHash = await hmacSha256Hex(secret, ip);
+  const sql = [
+    "INSERT INTO session_creation_limits (ip_hash, window_start, attempts)",
+    "VALUES (?, unixepoch(), 1)",
+    "ON CONFLICT(ip_hash) DO UPDATE SET",
+    "attempts = CASE WHEN session_creation_limits.window_start < unixepoch() - ? THEN 1 ELSE MIN(session_creation_limits.attempts + 1, ?) END,",
+    "window_start = CASE WHEN session_creation_limits.window_start < unixepoch() - ? THEN unixepoch() ELSE session_creation_limits.window_start END",
+    "RETURNING attempts"
+  ].join(" ");
+  const result = await db.prepare(sql)
+    .bind(ipHash, WINDOW_SECONDS, MAX_ATTEMPTS + 1, WINDOW_SECONDS)
+    .all();
+
+  const attempts = Number(result?.results?.[0]?.attempts);
+  if (!Number.isInteger(attempts) || attempts < 1) {
+    throw new Error("RATE_LIMIT_RESULT_INVALID");
+  }
+  return { allowed: attempts <= MAX_ATTEMPTS, attempts };
+}
+
+// Llamar desde un handler scheduled diario; no borra sesiones ni perfiles.
+export async function purgeOldRateLimitRows(db) {
+  return db.prepare(
+    "DELETE FROM session_creation_limits WHERE window_start < unixepoch() - 86400"
+  ).run();
+}
