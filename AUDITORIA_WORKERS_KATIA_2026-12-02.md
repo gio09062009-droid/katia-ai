@@ -71,3 +71,33 @@ Los puntos más importantes pendientes están en privacidad y abuso del Worker d
 Esta es una revisión estática del código desplegado y de los nombres/tipos de bindings. No es una prueba de penetración ni una certificación de seguridad. No se inspeccionaron filas de D1, valores de secretos, logs privados ni configuración de cuenta ajena al alcance. Tampoco se ejecutaron pruebas dinámicas contra los endpoints.
 
 **Estado:** informe de auditoría solamente. Sin cambios de código ni despliegues en producción.
+
+## Revisión complementaria del registro de visitantes y su propuesta (2026-12-02)
+
+### Aviso y comportamiento observado en frontend
+- El aviso solicita nombre y consentimiento; explica que se registran fecha/hora y datos técnicos.
+- El código obtiene modelo del dispositivo, sistema operativo y navegador cuando están disponibles.
+- Se genera un identificador persistente de visitante y uno por visita. El fallback actual de generación usa `Math.random()`, por lo que estos IDs no deben considerarse credenciales.
+- Se envía un evento `heartbeat` cada 25 segundos mientras la página permanece abierta.
+- El aviso no explica con claridad los identificadores, la frecuencia del heartbeat, el almacenamiento en Cloudflare ni el plazo de conservación.
+- La frase “visible únicamente para la administración” debe revisarse para no dar a entender que la infraestructura que procesa/alberga los datos no interviene.
+
+### Revisión estática de la propuesta `proposals/katia-visitor`
+Aspectos positivos:
+- Limita el cuerpo real leído a 8 KiB, sin confiar solo en Content-Length.
+- Limita por HMAC-SHA-256 de la IP con secreto del Worker; no guarda la IP en claro ni un hash simple.
+- El secreto ausente o demasiado corto provoca respuesta 503 antes de procesar eventos.
+- El UPSERT incrementa el contador en una sola sentencia y el endpoint devuelve 429 al superar 120 solicitudes por ventana de 60 segundos.
+- Conserva el contrato de eventos y exige consentimiento/versionado en `entry`.
+- Los errores no registran el secreto ni la IP.
+
+Puntos que deben cubrirse en staging:
+- Probar desde navegador el flujo `exit` enviado con `sendBeacon` y Content-Type `text/plain`; la propuesta actualmente acepta JSON parseable sin exigir Content-Type, lo cual mantiene compatibilidad con el frontend.
+- Probar requests sin Origin y con Origin no permitido. CORS no autentica clientes no navegador; el rate limit es un control separado.
+- Probar redes compartidas, porque 120 solicitudes/minuto por IP puede afectar a varias personas detrás de una misma conexión.
+- Probar fallos de D1, falta de secret, cuerpo fragmentado que excede 8 KiB, solicitudes malformadas y límites justo al cambiar la ventana.
+- Verificar en D1 de staging que la limpieza oportunista no se confunda con una política de retención de visitas: solo limpia filas del limitador, no perfiles ni visitas.
+- Medir coste/latencia de una escritura D1 por solicitud y revisar la limpieza oportunista de filas de limitación.
+
+### Decisión
+La propuesta es razonable como primera barrera contra abuso, pero no se aprueba para producción todavía. Antes se requieren pruebas de integración en D1 aislada, revisión del aviso y decisión adulta sobre finalidad, conservación y borrado. No se ha desplegado ni migrado nada.
