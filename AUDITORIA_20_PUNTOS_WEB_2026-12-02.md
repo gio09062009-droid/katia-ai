@@ -20,7 +20,7 @@
 | 13 | Contraste | Mejorado en rama | Los pares revisados superan 4.5:1; se añadieron foco visible, enlace para saltar al contenido y soporte para reducir movimiento. Los diálogos tienen gestión de foco y controles con nombres accesibles. Falta prueba real con teclado/lector de pantalla; no es certificación WCAG completa. |
 | 14 | Diseño móvil | Estructura adaptable verificada estáticamente | Hay meta viewport, estilos flexibles, menú inferior y reglas hasta 760 px; se revisaron los seis destinos de navegación y el ancho de controles. Falta probar en Android real, orientación horizontal y anchos de 320/360/390 px. |
 | 15 | Página 404 | Preparado en rama | Se añadió `404.html` con diseño adaptable y enlace de regreso a Katia. |
-| 16 | Enlaces rotos | Parcial | Los seis recursos locales principales referenciados (avatar y cinco scripts) existen. No hay enlaces HTML `<a>` en el documento; no se probaron todos los endpoints externos en ejecución. |
+| 16 | Enlaces rotos | Recursos locales verificados estáticamente | Se comprobaron favicon, CSS, cinco scripts y avatar WebP en la rama; el avatar se verificó como binario WebP. El enlace de salto y la vuelta desde 404 tienen destinos internos válidos. No se probaron todos los endpoints externos ni la navegación en navegador. |
 | 17 | Anti-spam | En revisión | El Worker de visitantes aún necesita limitación. Hay una propuesta HMAC aislada; Katia Brain sí tiene límite de 30 solicitudes/60 s, pero su lectura de JSON debe acotarse por stream y el límite adelantarse antes del parseo. Nada está desplegado desde esta auditoría. |
 | 18 | Botón WhatsApp | No necesario por defecto | No se encontró enlace WhatsApp. Es opcional para una aplicación de IA; no conviene añadirlo sin un canal de soporte definido. |
 | 19 | Analítica | No detectada | No se encontró Google Analytics, GTM, Hotjar, Clarity ni Meta Pixel en el HTML revisado. Mantenerlo así reduce recopilación adicional. |
@@ -171,3 +171,12 @@ La revisión detallada está en AUDITORIA_WORKERS_KATIA_2026-12-02.md. Las propu
 
 ### Consentimiento de visitantes versión 2
 El frontend de la rama ahora informa sobre nombre, identificadores aleatorios, datos técnicos disponibles, heartbeat aproximado de 25 segundos, Cloudflare Workers/D1 y diferencia el registro de visitas del contenido enviado al chat/documentos. El Worker activo todavía exige la versión v1. Se documentó un plan compatible de transición v1/v2 en proposals/katia-visitor/CONSENT_VERSION_2.md. No desplegar el frontend v2 hasta actualizar primero el Worker en un entorno de prueba.
+
+
+### Verificación estática de recursos y SEO
+- Todos los recursos locales referenciados en index.html se encontraron en la rama: favicon SVG, CSS, cinco scripts JavaScript y avatar WebP (verificado en base64 por su firma WebP).
+- robots.txt apunta al sitemap correcto.
+- sitemap.xml contiene la URL canónica de Katia y lastmod 2026-12-02.
+- index.html tiene title, description y canonical coherentes con el sitio.
+- 404.html tiene título propio, favicon relativo y enlace de regreso a /katia-ai/.
+- No se comprobó la respuesta HTTP real de GitHub Pages ni los códigos de estado externos porque esta rama no está desplegada como preview.
