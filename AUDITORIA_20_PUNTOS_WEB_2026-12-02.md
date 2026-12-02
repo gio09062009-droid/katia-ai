@@ -342,3 +342,18 @@ Se inspeccionaron los elementos `<img>` estáticos de `index.html` en la rama `w
 No se cambiaron imágenes, diseño, animaciones ni el reproductor LivLiv. La revisión estática de los dos elementos `<img>` no sustituye una prueba con TalkBack/lector de pantalla; queda pendiente comprobar el orden y la pronunciación en Android y verificar los elementos visuales generados por reproductores externos durante la ejecución.
 
 **Resultado:** corrección pequeña aplicada en la rama de auditoría; revisión estática favorable para las dos imágenes HTML encontradas. Producción, Workers y bases de datos no se modificaron.
+
+
+## Punto 11/20: optimización de imágenes y recursos visuales (2026-12-02)
+
+Revisión estática de los recursos visuales referenciados por `index.html` y del reproductor LivLiv:
+
+- La única imagen raster local referenciada directamente por la página es `assets/katia-avatar.webp`, usada como respaldo/imagen de cabecera. El archivo pesa aproximadamente 5.0 KB (5,048 bytes) y ya está en WebP; no se justifica recomprimirlo ni reemplazarlo.
+- El favicon `assets/favicon.svg` es vectorial y pesa 649 bytes; no requiere conversión a raster.
+- La vista 2.5D principal se dibuja mediante LivLiv/canvas; no es una imagen raster que deba comprimirse.
+- El modelo `1202-efce68.livliv` pesa aproximadamente 4.28 MB (4,277,958 bytes según el contenido Base64 recibido). Es un paquete de modelo del reproductor, no una imagen WebP/JPEG; no se debe recomprimir ni alterar como si fuera una fotografía porque podría romper la carga o la apariencia del personaje.
+- `assets/katia-livliv.js` carga el reproductor desde jsDelivr y solicita el modelo predeterminado desde GitHub Raw. La carga del modelo comienza durante la inicialización del avatar; optimizar ese flujo requiere pruebas reales de caché, conexión lenta y experiencia de inicio antes de cambiarlo.
+
+**Decisión:** no se modificaron ni recomprimieron imágenes porque los recursos raster locales ya son muy ligeros y la experiencia visual depende del modelo 2.5D. Se evita un cambio sin beneficio medible. Queda pendiente medir tiempos reales de descarga/renderizado en Android y revisar el comportamiento con red lenta; esta revisión de archivos no equivale a una prueba Lighthouse.
+
+**Resultado:** sin cambios de recursos necesarios en esta etapa; optimización estática favorable para los archivos visuales locales revisados. Producción, LivLiv y Workers no se modificaron.
