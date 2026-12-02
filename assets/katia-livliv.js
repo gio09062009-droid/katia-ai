@@ -76,7 +76,7 @@
     style.textContent = `
       .katia-avatar-wrap.katia-livliv-ready{width:min(280px,78vw);height:320px;animation:none}
       .katia-avatar-wrap.katia-livliv-ready:before{inset:5px -7px}
-      #katiaLivLivCanvas{display:block;width:100%;height:100%;max-width:100%;background:transparent;touch-action:pan-y;opacity:1}
+      #katiaLivLivCanvas{display:block;position:absolute;inset:0;margin:auto;width:100%;height:100%;max-width:100%;background:transparent;touch-action:pan-y;opacity:1;z-index:1}
       #katiaLivLivCanvas[hidden]{display:none}
       .katia-livliv-panel{width:min(100%,420px);margin:12px auto 2px;padding:12px;border:1px solid #d9b9ff;border-radius:16px;background:linear-gradient(145deg,#fff,#f7efff);box-shadow:0 8px 22px #8b5cf31a;color:#4a2b65}
       .katia-livliv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -226,8 +226,15 @@
           else if (progress.step === "build") status("✨ Preparando las animaciones...");
         }
       });
-      if (fallback) fallback.hidden = true;
-      wrap?.classList.add("katia-livliv-ready");
+      if (fallback) {
+        fallback.hidden = true;
+        fallback.style.setProperty("display", "none", "important");
+      }
+      if (wrap) {
+        wrap.style.backgroundImage = "none";
+        wrap.classList.add("katia-livliv-ready");
+      }
+      if (info?.expressions?.some((item) => item.id === "smile")) activePlayer.setExpression("smile");
       $("katiaLivLivReset").hidden = false;
       renderControls(info);
       if (save) {
@@ -265,7 +272,11 @@
     if (canvas) canvas.hidden = true;
     document.querySelector(".katia-avatar-wrap")?.classList.remove("katia-livliv-ready");
     const fallback = $("katiaAvatar");
-    if (fallback) fallback.hidden = false;
+    if (fallback) {
+      fallback.hidden = false;
+      fallback.style.removeProperty("display");
+    }
+    if (wrap) wrap.style.backgroundImage = "none";
     $("katiaLivLivExpressions").hidden = true;
     $("katiaLivLivReset").hidden = true;
     status("Volviste al avatar clásico. El modelo 2.5D se quitó de este dispositivo.");
