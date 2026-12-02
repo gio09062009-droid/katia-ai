@@ -13,7 +13,7 @@
 | 6 | Schema | JSON-LD válido; rich result de app de Google no habilitado | El bloque `SoftwareApplication` parsea como JSON y describe nombre, URL, descripción y plataforma. No incluye `offers.price` ni una reseña/calificación real, requeridas para el rich result de Software App de Google; `ProductivityApplication` tampoco está entre las categorías admitidas por esa función. No inventar precio ni opiniones para forzar elegibilidad. |
 | 7 | Sitemap/robots.txt | Sitemap válido; robots.txt en subruta no es global | El sitemap XML contiene la URL canónica HTTPS correcta y un `<lastmod>` actual. `robots.txt` permite rastreo, pero está dentro de `/katia-ai/`; los crawlers esperan el archivo en la raíz del host (`/robots.txt`), así que no controla globalmente `github.io`. Enviar el sitemap mediante Search Console es la alternativa para este sitio de proyecto. Publicación y rastreo real pendientes. |
 | 8 | Google Business Profile | No aplica | Katia es una aplicación web, no una sede o negocio local que necesite ficha física. |
-| 9 | Favicon | Preparado en rama | Se añadió `assets/favicon.svg` y se enlazó desde la página principal y la 404. |
+| 9 | Favicon | Correcto en revisión estática | `assets/favicon.svg` contiene un SVG simple con `viewBox`, sin referencias externas; está enlazado como `image/svg+xml` desde `index.html` y `404.html`. Falta comprobar visualmente en navegadores reales y el icono de pestaña instalado. |
 | 10 | Alt de imágenes | Correcto en HTML | Los dos elementos `<img>` encontrados incluyen texto alternativo. |
 | 11 | Imágenes comprimidas | Optimizado parcialmente | El avatar WebP pesa aproximadamente 5 KB y las dos etiquetas `<img>` reutilizan ese recurso. Falta revisar visualmente nitidez/calidad y recursos gráficos cargados indirectamente por LivLiv/CDN. |
 | 12 | Velocidad | Optimización aplicada en rama | Las siete bibliotecas de Office Studio ahora se cargan bajo demanda al abrir el módulo. Falta medir Lighthouse/PageSpeed y verificar Android. |
@@ -321,3 +321,13 @@ Se revisaron los dos archivos de la rama `web-quality/phase-1-audit` y su cohere
 La sintaxis y el contenido se inspeccionaron estáticamente; no se comprobó la respuesta HTTP de los archivos publicados ni el estado de indexación de Google. Google explica que el sitemap es una sugerencia de rastreo, no una garantía de indexación, y que robots.txt se busca en la raíz del host.
 
 Fuentes oficiales: https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap y https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec
+
+
+### Punto 9/20: favicon
+Se revisó `assets/favicon.svg` y las referencias en `index.html` y `404.html` de la rama de auditoría:
+- El archivo contiene un elemento SVG con namespace y `viewBox="0 0 64 64"`, gradiente y formas vectoriales simples.
+- No se encontraron referencias a recursos externos.
+- La página principal y la página 404 enlazan el mismo recurso mediante `rel="icon"` y `type="image/svg+xml"`.
+- El favicon está basado en la identidad visual violeta de Katia.
+
+**Resultado:** correcto en revisión estática; no hace falta modificarlo. Pendiente comprobar visualmente el icono en pestañas de Chrome/Android y otros navegadores tras publicar la rama. La caché del favicon puede hacer que un navegador siga mostrando una versión anterior durante un tiempo.
