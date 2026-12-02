@@ -239,3 +239,34 @@ Se creó `proposals/katia-braine/STREAM_BODY_AND_RATE_LIMIT.md` con helpers y or
 - Pasó `node --check` y pruebas smoke locales de JSON válido, cuerpo sobredimensionado, JSON malformado y Content-Length no numérico.
 - Se probó localmente el UPSERT + RETURNING del limitador de memoria con SQLite 3.46.1: intentos 1–10, saturación en 11 y reinicio tras ventana vencida.
 - Estas son pruebas locales de lógica; no sustituyen pruebas en Cloudflare Workers ni integración con D1 aislada.
+
+
+## Revisión adicional de inserción de datos dinámicos en DOM (2026-12-02)
+
+### Hallazgo corregido en la rama de auditoría
+
+En `index.html`, los renderizadores de Skills instaladas y Katia Store construían tarjetas mediante concatenación de HTML y atributos `onclick`. Aunque los valores pasaban por `skillsEscape()`, el escape HTML no es un encoder fiable para el contexto JavaScript dentro de atributos: las entidades HTML pueden decodificarse antes de interpretar el manejador.
+
+También el selector de voz insertaba `voiceURI`, nombre y lenguaje del proveedor del navegador dentro de una plantilla HTML. El valor URI solo escapaba comillas dobles; los textos de nombre/idioma no tenían escape HTML.
+
+### Corrección aplicada solo a la rama
+
+- Los renderizadores de Skills y Store ahora construyen tarjetas con `createElement`, `textContent`, `replaceChildren` y `addEventListener`.
+- Los identificadores y versiones se conservan en cierres de JavaScript, no se interpolan en atributos HTML.
+- Errores remotos se muestran con `textContent`.
+- El selector de voz construye cada `option` y sus valores con APIs DOM; no inserta metadatos del navegador como HTML.
+- Se mantiene el diseño de tarjetas, estados, botones y acciones existentes.
+
+### Verificación estática
+
+- Los dos bloques inline JavaScript ejecutables pasaron compilación sintáctica con V8 (`new Function`); el bloque JSON-LD se excluyó correctamente de esa prueba.
+- Comprobación del bloque Skills: no quedan asignaciones a `innerHTML` ni atributos `onclick` generados con datos.
+- Comprobación del selector de voz: no quedan asignaciones a `innerHTML`.
+- El mensaje de chat, recuerdos, diario y gustos ya se representan con `textContent`; sus `innerHTML` restantes son solo limpieza del contenedor o encabezados estáticos.
+- Los `innerHTML` observados en paneles de configuración y Centro de Energía contienen plantillas estáticas sin datos externos interpolados. Pendiente revisión de regresión visual y funcional.
+
+### Pruebas de navegador aún pendientes
+
+Probar en un preview aislado nombres de Skill, descripciones, publisher, skillId, version, voz y voiceURI con caracteres como comillas, apóstrofes, etiquetas HTML y cadenas tipo `<img onerror=...>`. Deben mostrarse literalmente y no crear elementos ni ejecutar manejadores. Verificar además activar/desactivar/instalar/ficha, filtro, orden y selección/guardado de voz en Android.
+
+**Alcance:** modificación del frontend en `web-quality/phase-1-audit` únicamente. No se modificó `main`, el sitio publicado ni ningún Worker.
