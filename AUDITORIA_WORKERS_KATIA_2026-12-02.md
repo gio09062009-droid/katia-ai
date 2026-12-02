@@ -101,3 +101,25 @@ Puntos que deben cubrirse en staging:
 
 ### Decisión
 La propuesta es razonable como primera barrera contra abuso, pero no se aprueba para producción todavía. Antes se requieren pruebas de integración en D1 aislada, revisión del aviso y decisión adulta sobre finalidad, conservación y borrado. No se ha desplegado ni migrado nada.
+
+## Hallazgo adicional: límite de creación de sesiones en katia-memory
+
+La lectura del código desplegado confirma que `POST /v1/session`:
+- Obtiene `CF-Connecting-IP` y aplica SHA-256 simple antes de guardar el identificador en `session_creation_limits`.
+- Incrementa el contador con un UPSERT, pero después realiza un SELECT separado para consultar el total.
+- No se observó una limpieza programada de filas antiguas en esta ruta.
+
+Riesgos y límites:
+- Un SHA-256 simple de una IP IPv4/IPv6 no equivale a anonimización: un tercero con acceso a la tabla podría probar direcciones candidatas y comparar hashes.
+- La lectura separada del contador puede observar cambios de solicitudes concurrentes; conviene preferir una sola operación con `RETURNING` para que el resultado usado en la decisión sea el del incremento propio.
+- Sin purga, los identificadores técnicos antiguos pueden acumularse indefinidamente.
+- El límite de 10 sesiones por hora es una protección básica, no sustituye autenticación robusta, detección de abuso ni políticas de retención.
+
+Recomendación para una futura propuesta aislada:
+1. Evaluar HMAC-SHA-256 con secreto dedicado del Worker, sin reutilizar el secreto del registro de visitantes.
+2. Usar UPSERT + RETURNING en una única sentencia.
+3. Definir limpieza de filas expiradas mediante una tarea programada o una estrategia oportunista con límites de trabajo.
+4. Probar rotación del secreto, concurrencia, fallo de D1 y redes compartidas.
+5. No desplegar ni migrar hasta probar en staging y recibir autorización expresa.
+
+Este hallazgo es de inspección estática. No se consultaron IP, hashes, tokens ni valores de secretos, y no se modificó el Worker.
