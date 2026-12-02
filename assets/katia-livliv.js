@@ -84,7 +84,7 @@
       .katia-livliv-head strong{font-size:11px;letter-spacing:1.2px;color:#7135a2}
       .katia-livliv-status{font-size:11px;line-height:1.4;color:#806d96;min-height:16px;margin:7px 0}
       .katia-livliv-row{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:8px}
-      .katia-livliv-row button{border:1px solid #d9b9ff;background:#fff;color:#60347f;border-radius:10px;padding:9px 11px;font-size:11px;font-weight:600;min-height:38px}
+      .katia-livliv-row button{border:1px solid #d9b9ff;background:#fff;color:#60347f;border-radius:10px;padding:10px 11px;font-size:11px;font-weight:600;min-height:44px}
       .katia-livliv-row button.primary{background:linear-gradient(135deg,#a855f7,#7e22ce);border:0;color:#fff}
       .katia-livliv-row button:disabled{opacity:.5}
       .katia-livliv-label{font-size:10px;color:#917ca4;text-align:center;margin-top:9px}
