@@ -37,14 +37,24 @@ El código guarda en `localStorage` elementos como:
 
 El modelo de avatar LivLiv y una identidad criptográfica de Skills usan `IndexedDB`. El código del avatar indica que el modelo se conserva localmente y no se sube al servidor.
 
-### Memoria remota
+### Memoria remota y base de datos
 La aplicación se conecta a un Worker separado de memoria:
 - Crea una sesión y conserva un token Bearer en el almacenamiento local.
 - Lee y sincroniza memorias.
 - Puede importar memorias locales antiguas.
-- Permite solicitar la eliminación de recuerdos individuales.
+- Permite solicitar la eliminación lógica de recuerdos individuales o de todas las memorias del usuario.
+- El código crea sesiones con caducidad de 365 días.
+- El token se almacena como hash en la base de datos, no como token en texto plano.
+- El Worker actual no ofrece una ruta para borrar por completo el perfil, preferencias, conversaciones, auditoría y todas las sesiones de una persona.
 
-**PENDIENTE:** confirmar desde el Worker y su base de datos los plazos de conservación, copias de seguridad, borrado definitivo y procedimiento para cerrar/revocar sesiones.
+La base D1 está compartida entre los Workers de visitantes y memoria. En la consulta de auditoría del 2026-12-02 se encontraron 6 perfiles de visitantes y 40 visitas. Las tablas remotas de perfiles de memoria, sesiones, memorias, conversaciones y auditoría no tenían filas en ese momento. Son cifras puntuales y pueden cambiar.
+
+**Importante sobre el borrado:** las rutas de memoria actualizan `deleted_at`; no eliminan físicamente las filas. Además, D1 ofrece Time Travel (recuperación a un punto anterior) de forma automática. La ventana documentada depende del plan de Cloudflare: 7 días en Free o 30 días en Paid. Por lo tanto, no se debe prometer borrado físico inmediato de todas las copias/historiales al eliminar un registro de la base activa.
+
+### Registro de visitantes: conservación y borrado
+El Worker de visitantes actual inserta y actualiza perfiles/visitas, pero no expone una ruta de consulta, corrección o eliminación para el propio visitante. En el código revisado no se encontró una rutina de vencimiento, limpieza programada ni triggers de base de datos para purgar esos registros. El panel administrativo consultado permite ver estadísticas y visitas, pero sus rutas autenticadas son de lectura y no incluyen borrado.
+
+**PENDIENTE CRÍTICO:** definir un plazo de conservación y construir, probar y documentar un procedimiento seguro de solicitud de eliminación antes de publicar una promesa de borrado.
 
 ### Conversaciones, documentos y tutor
 El navegador envía solicitudes al Worker de Katia:
@@ -57,7 +67,7 @@ El código frontend confirma el envío al Worker, pero no basta para verificar q
 
 ## 3. Proveedores y servicios externos observados
 - GitHub Pages: alojamiento de la web.
-- Cloudflare Workers: procesamiento de solicitudes de chat, registro de visitas y memoria remota.
+- Cloudflare Workers y D1: procesamiento de solicitudes de chat, registro de visitas y memoria remota.
 - Groq y Google Gemini: proveedores seleccionables/posibles para respuestas de IA según la configuración y el Worker.
 - CDNs/bibliotecas: jsDelivr, cdnjs y unpkg.
 - Avatar LivLiv: reproductor servido desde jsDelivr y modelo descargado desde GitHub.
@@ -74,7 +84,7 @@ Según las funciones observadas:
 - Cargar avatar, bibliotecas y voz.
 
 ## 5. Conservación y eliminación
-**PENDIENTE CRÍTICO:** definir plazos concretos para los registros de visitantes, memorias remotas, registros técnicos y copias de seguridad. No afirmar que los datos se eliminan automáticamente mientras no exista y se verifique ese mecanismo.
+**PENDIENTE CRÍTICO:** definir plazos concretos para los registros de visitantes, memorias remotas, registros técnicos y copias/historiales de recuperación. No afirmar que los datos se eliminan automáticamente mientras no exista y se verifique ese mecanismo.
 
 El visitante debe recibir un procedimiento claro para:
 - Consultar o corregir datos cuando corresponda.
@@ -82,10 +92,10 @@ El visitante debe recibir un procedimiento claro para:
 - Eliminar memorias remotas y datos locales.
 - Revocar una sesión/token cuando corresponda.
 
-La eliminación de datos del navegador no elimina por sí sola los datos remotos, y borrar una memoria individual no equivale a borrar el historial de visitas.
+La eliminación de datos del navegador no elimina por sí sola los datos remotos. Borrar una memoria individual no equivale a borrar el historial de visitas, el perfil completo, las conversaciones ni los historiales de recuperación de la base de datos.
 
 ## 6. Seguridad
-Se observan conexiones HTTPS y uso de Workers separados. Esto no permite prometer seguridad absoluta. Antes de publicar, verificar controles de acceso al panel administrativo, límites de acceso a registros, configuración de base de datos, gestión de secretos, copias de seguridad y respuesta ante incidentes.
+Se observan conexiones HTTPS y uso de Workers separados. El panel administrativo revisado exige contraseña y TOTP y expone estadísticas/visitas a una sesión autenticada; el código consultado no implementa operaciones de borrado. Esto no permite prometer seguridad absoluta. Antes de publicar, verificar controles de acceso al panel administrativo, límites de acceso a registros, configuración de base de datos, gestión de secretos, recuperación y respuesta ante incidentes.
 
 ## 7. Menores de edad
 **PENDIENTE DE REVISIÓN ADULTA Y LEGAL.** Definir las condiciones de uso por menores, el mecanismo apropiado de información/consentimiento y el tratamiento de datos conforme a la normativa aplicable. No solicitar datos innecesarios ni publicar datos personales del creador menor.
@@ -93,11 +103,11 @@ Se observan conexiones HTTPS y uso de Workers separados. Esto no permite promete
 ## 8. Información que falta para una versión publicable
 1. Identidad y contacto del responsable adulto/entidad.
 2. País/jurisdicción y alcance del servicio.
-3. Plazos de conservación de cada sistema (visitantes, memoria, logs, copias).
+3. Plazos de conservación de cada sistema (visitantes, memoria, logs, copias e historial de recuperación).
 4. Procedimiento y canal para solicitudes de acceso, corrección y eliminación.
 5. Confirmación de las prácticas de registro y retención de Cloudflare, Groq y Google Gemini aplicables a las cuentas/configuración usadas.
 6. Confirmación de si se habilitará analítica o se añadirán nuevos servicios.
 7. Revisión final por una persona adulta responsable y, si es posible, asesoría legal local.
 
 ## 9. Límites de esta auditoría
-Esta revisión es estática y se basó en el frontend de la rama indicada y archivos asociados. No se inspeccionó el código desplegado de todos los Workers ni se consultaron los paneles de proveedores. Por eso, los puntos pendientes no deben convertirse en promesas dentro de una política pública hasta verificarlos.
+Esta revisión combina análisis estático del frontend y lectura del código/configuración desplegados de `katia-visitor`, `katia-memory` y `katia-admin`, más consultas agregadas de solo lectura a D1. No se inspeccionaron los registros de contenido de visitantes ni se consultaron los paneles internos de Groq/Gemini. Tampoco se verificó el plan contratado de Cloudflare. Por eso, los puntos pendientes no deben convertirse en promesas dentro de una política pública hasta verificarlos.
