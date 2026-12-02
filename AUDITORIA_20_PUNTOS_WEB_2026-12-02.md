@@ -11,7 +11,7 @@
 | 4 | Aviso de cookies | No se justifica banner por el código propio revisado; verificación externa pendiente | No se encontró `document.cookie` en `index.html` ni en los cinco scripts locales revisados. La persistencia detectada usa `localStorage`, que no es una cookie. El consentimiento del registro de visitantes es un aviso de privacidad distinto. Falta comprobar cookies de terceros/servicios en navegador real y revisar sus condiciones antes de cerrar el punto. |
 | 5 | Meta title/description | Preparado en rama | Se añadió meta description, canonical, Open Graph y Twitter metadata; el título sigue siendo Katia AI. |
 | 6 | Schema | JSON-LD válido; rich result de app de Google no habilitado | El bloque `SoftwareApplication` parsea como JSON y describe nombre, URL, descripción y plataforma. No incluye `offers.price` ni una reseña/calificación real, requeridas para el rich result de Software App de Google; `ProductivityApplication` tampoco está entre las categorías admitidas por esa función. No inventar precio ni opiniones para forzar elegibilidad. |
-| 7 | Sitemap/robots.txt | Preparado en rama | Se añadieron `sitemap.xml` y `robots.txt` para la URL pública de Katia AI. |
+| 7 | Sitemap/robots.txt | Sitemap válido; robots.txt en subruta no es global | El sitemap XML contiene la URL canónica HTTPS correcta y un `<lastmod>` actual. `robots.txt` permite rastreo, pero está dentro de `/katia-ai/`; los crawlers esperan el archivo en la raíz del host (`/robots.txt`), así que no controla globalmente `github.io`. Enviar el sitemap mediante Search Console es la alternativa para este sitio de proyecto. Publicación y rastreo real pendientes. |
 | 8 | Google Business Profile | No aplica | Katia es una aplicación web, no una sede o negocio local que necesite ficha física. |
 | 9 | Favicon | Preparado en rama | Se añadió `assets/favicon.svg` y se enlazó desde la página principal y la 404. |
 | 10 | Alt de imágenes | Correcto en HTML | Los dos elementos `<img>` encontrados incluyen texto alternativo. |
@@ -309,3 +309,15 @@ Se extrajo el único bloque `script[type="application/ld+json"]` de `index.html`
 La sintaxis JSON-LD correcta no implica automáticamente elegibilidad para resultados enriquecidos. La documentación vigente de Google para Software App exige `name`, `offers.price` y una reseña o calificación (`review` o `aggregateRating`); la lista de categorías recomendadas/admitidas para ese resultado no incluye `ProductivityApplication`. No añadimos un precio de cero ni puntuaciones porque no están confirmados y no hay reseñas verificadas. Por tanto, el Schema actual sirve como descripción estructurada básica, pero **no es elegible actualmente para el rich result de Software App de Google**. La validación online del Rich Results Test y la inspección de URL quedan pendientes hasta que los cambios estén desplegados.
 
 Fuente oficial: https://developers.google.com/search/docs/appearance/structured-data/software-app
+
+
+### Punto 7/20: sitemap y robots.txt
+Se revisaron los dos archivos de la rama `web-quality/phase-1-audit` y su coherencia con el canonical de `index.html`:
+- `sitemap.xml`: XML con `urlset` del protocolo Sitemap, una única URL absoluta `https://gio09062009-droid.github.io/katia-ai/` y `lastmod` 2026-12-02. Coincide con la URL canónica. Para una SPA de una sola página, una única URL principal es razonable.
+- `robots.txt`: reglas `User-agent: *` y `Allow: /`, más la URL absoluta del sitemap. La regla permite el rastreo, pero hay una limitación importante: el archivo está alojado bajo la ruta del proyecto `/katia-ai/robots.txt`. Los crawlers buscan el archivo de control en la raíz del host, es decir, `https://gio09062009-droid.github.io/robots.txt`; por tanto, el archivo de subruta no funciona como robots.txt global para el host GitHub Pages.
+
+**Recomendación:** conservar el sitemap de la rama y, una vez publicado, enviarlo como sitemap en Google Search Console si se verifica la propiedad URL-prefix. No afirmar que el robots.txt en la subruta controla el rastreo. Para disponer de un robots.txt global se necesitaría controlar la raíz del host (por ejemplo, un sitio de usuario/organización), o usar un dominio propio cuya raíz se controle. No cambiar la estructura de repositorios ni el dominio en esta auditoría.
+
+La sintaxis y el contenido se inspeccionaron estáticamente; no se comprobó la respuesta HTTP de los archivos publicados ni el estado de indexación de Google. Google explica que el sitemap es una sugerencia de rastreo, no una garantía de indexación, y que robots.txt se busca en la raíz del host.
+
+Fuentes oficiales: https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap y https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec
