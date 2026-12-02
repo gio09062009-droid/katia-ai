@@ -8,7 +8,7 @@
 | 1 | Aviso legal | Borrador preparado, no publicar | Se creó `AVISO_LEGAL_BORRADOR.md` con campos pendientes para responsable adulto/entidad, contacto y revisión local. No publicar ni añadir datos personales del creador menor. |
 | 2 | Política de privacidad | En revisión, no publicar | Borrador con hallazgos reales y aviso de visitantes v2 más transparente en la rama. El Worker activo aún exige v1; hace falta actualización compatible y pruebas aisladas. Siguen pendientes responsable adulto, conservación, eliminación y revisión legal. |
 | 3 | HTTPS | Correcto en código | La web usa URL HTTPS y los CDN externos observados también usan HTTPS. No se hizo una prueba TLS exhaustiva. |
-| 4 | Aviso de cookies | Condicional | No se encontró `document.cookie` en `index.html` ni en los cinco scripts locales revisados. Los proveedores de alojamiento/CDN pueden gestionar sus propios registros o cookies; revisar sus condiciones antes de decidir el aviso definitivo. |
+| 4 | Aviso de cookies | No se justifica banner por el código propio revisado; verificación externa pendiente | No se encontró `document.cookie` en `index.html` ni en los cinco scripts locales revisados. La persistencia detectada usa `localStorage`, que no es una cookie. El consentimiento del registro de visitantes es un aviso de privacidad distinto. Falta comprobar cookies de terceros/servicios en navegador real y revisar sus condiciones antes de cerrar el punto. |
 | 5 | Meta title/description | Preparado en rama | Se añadió meta description, canonical, Open Graph y Twitter metadata; el título sigue siendo Katia AI. |
 | 6 | Schema | Preparado en rama | Se añadió JSON-LD `SoftwareApplication` mínimo; JSON validado y sin precios ni reseñas inventadas. |
 | 7 | Sitemap/robots.txt | Preparado en rama | Se añadieron `sitemap.xml` y `robots.txt` para la URL pública de Katia AI. |
@@ -295,3 +295,9 @@ Revisión estática del frontend de la rama `web-quality/phase-1-audit`. No se i
 **Prueba manual pendiente:** abrir `http://gio09062009-droid.github.io/katia-ai/` y comprobar que termina en la URL HTTPS; después abrir la versión HTTPS y verificar el candado del navegador. En GitHub: repositorio > Settings > Pages > confirmar “Enforce HTTPS” cuando la opción esté disponible. GitHub indica que los recursos HTTP incrustados generan contenido mixto y deben migrarse a HTTPS.
 
 Fuente oficial: https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https
+
+
+### Punto 4/20: decisión sobre aviso de cookies
+La inspección estática confirma que el código propio revisado no accede a `document.cookie` ni incorpora las integraciones conocidas de analítica. Katia sí usa `localStorage` para preferencias, historial/sesión y un identificador persistente de visitante; ese mecanismo no es una cookie HTTP. El consentimiento del registro de visitas explica la recopilación de datos de visita, pero no debe presentarse como si fuera un banner de cookies.
+
+**Decisión técnica provisional:** no añadir un banner de cookies solo por usar `localStorage`; sería una interfaz engañosa o innecesaria si no existen cookies no esenciales. El punto queda pendiente de cierre hasta comprobar en un navegador real las cookies y almacenamiento de terceros que pudieran establecer el alojamiento, CDN, LivLiv u otros servicios cargados. Si esa comprobación detecta cookies no esenciales, se deberá identificar su finalidad y obtener el consentimiento que corresponda antes de activarlas, con revisión legal adulta/local. No se modificó el sitio ni se desplegó nada.
