@@ -17,7 +17,7 @@
 | 10 | Alt de imágenes | Correcto en HTML | Los dos elementos `<img>` encontrados incluyen texto alternativo. |
 | 11 | Imágenes comprimidas | Parcial | El avatar usa WebP y el archivo local existe. No se midió calidad visual ni se hizo una auditoría completa de todos los recursos. |
 | 12 | Velocidad | Optimización aplicada en rama | Las siete bibliotecas de Office Studio ahora se cargan bajo demanda al abrir el módulo. Falta medir Lighthouse/PageSpeed y verificar Android. |
-| 13 | Contraste | Corregido parcialmente en rama | Se ajustaron los pares de texto secundario revisados a más de 4.5:1. Falta comprobar estados hover/focus/disabled, controles y contenido dinámico; no es certificación WCAG completa. |
+| 13 | Contraste | Corregido parcialmente en rama | Los pares de texto revisados superan 4.5:1 y se añadió foco visible de doble contraste más soporte para reducir movimiento. Falta probar teclado, estados y lector de pantalla; no es certificación WCAG completa. |
 | 14 | Diseño móvil | Parcialmente correcto | Hay meta viewport, estilos flexibles y media queries hasta 760 px. Falta prueba funcional en varios tamaños/dispositivos. |
 | 15 | Página 404 | Preparado en rama | Se añadió `404.html` con diseño adaptable y enlace de regreso a Katia. |
 | 16 | Enlaces rotos | Parcial | Los seis recursos locales principales referenciados (avatar y cinco scripts) existen. No hay enlaces HTML `<a>` en el documento; no se probaron todos los endpoints externos en ejecución. |
@@ -124,3 +124,11 @@ Se revisaron en modo lectura los Workers katia-memory y katia-braine, además de
 - Los logs de Katia Brain están habilitados y persistidos; la redacción de query string está desactivada. Se recomienda revisar retención y evitar datos sensibles en URLs.
 
 La revisión detallada está en AUDITORIA_WORKERS_KATIA_2026-12-02.md. Las propuestas de código están en proposals/katia-memory y proposals/katia-brain.
+
+
+### Accesibilidad de teclado y movimiento (2026-12-02)
+- Se añadió un indicador global :focus-visible con doble contorno para mantener visibilidad en fondos claros y oscuros.
+- Se añadió @media (prefers-reduced-motion: reduce) para reducir animaciones y transiciones cuando el sistema lo solicita.
+- Se incrementó la versión de caché de katia-enhancements.css a v6 para evitar que el navegador reutilice el CSS anterior.
+- Validación estática: llaves CSS balanceadas, reglas presentes y referencia v6 confirmada.
+- Pendiente: recorrer toda la interfaz solo con teclado, comprobar orden de foco, menús/paneles, estados dinámicos y lector de pantalla. No se añadió aún un enlace “saltar al contenido”.
