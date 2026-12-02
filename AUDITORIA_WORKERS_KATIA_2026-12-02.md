@@ -203,3 +203,15 @@ El frontend en la rama de auditoría ahora envía visitor-privacy-2 y muestra un
 El Worker desplegado katia-visitor todavía valida exactamente visitor-privacy-1 y persiste ese literal fijo. Por tanto, publicar solo el frontend nuevo provocaría que el evento entry sea rechazado. La transición propuesta acepta temporalmente v1 y v2, almacena la versión recibida y permite desplegar Worker primero y frontend después. El detalle está en proposals/katia-visitor/CONSENT_VERSION_2.md.
 
 No se modificó el Worker activo. El nuevo consentimiento no está listo para producción hasta probar la transición en un Worker y D1 aislados y completar la política, retención, borrado y responsable adulto.
+
+
+## Verificación adicional del entorno de katia-memory (2026-12-02)
+
+- Se inspeccionó el SQL de `sqlite_master` mediante consulta de solo lectura. `session_creation_limits` ya existe con `ip_hash TEXT PRIMARY KEY`, `window_start INTEGER NOT NULL`, `attempts INTEGER NOT NULL DEFAULT 0` y un CHECK de longitud 64. No hace falta migración para sustituir SHA-256 por HMAC hexadecimal.
+- La cuenta muestra las bases D1 `katia-db` y `katia-skills-registry`; no se identificó una D1 aislada para memoria.
+- Se leyó nuevamente `katia-security-lab-memory`: contiene un retorno 404 inmediato antes de las rutas. El inventario previo indica que no tiene bindings configurados; no sirve para pruebas de integración.
+- Se armonizó la propuesta en `proposals/katia-memory/`: HMAC dedicado con separación de contexto, UPSERT + RETURNING, contador saturado en 11, Retry-After y purga diaria de claves de más de 24 horas.
+- El módulo continúa siendo propuesta. No se creó secreto, no se configuró Cron Trigger, no se ejecutaron escrituras D1, no se modificó el Worker ni se desplegó código.
+- La compatibilidad de la sentencia debe confirmarse en D1 aislada. Una consulta de introspección SQLite no permitida por D1 fue rechazada sin modificar datos.
+
+**Estado:** revisión de solo lectura y propuesta estática. Integración D1 pendiente por falta de entorno aislado.
