@@ -426,3 +426,20 @@ Se inspeccionó el archivo `404.html` ya existente en la rama de auditoría. Git
 **Validación y límites:** se comprobó estáticamente que `404.html` está en la raíz del repositorio, contiene el enlace de retorno correcto para el proyecto GitHub Pages y dispone de estilos móviles y foco visible. No se pudo provocar una ruta inexistente en el despliegue de producción ni verificar la página servida por GitHub Pages desde esta rama aislada. La confirmación final requiere publicar el cambio y abrir una URL inexistente bajo `/katia-ai/`.
 
 **Resultado:** página 404 personalizada mejorada en `web-quality/phase-1-audit`. La rama `main`, el Worker y las bases de datos permanecen intactos.
+
+
+## 16/20 — Enlaces internos y rutas de recursos
+
+**Alcance revisado:** index.html, 404.html, assets/katia-enhancements.css, assets/katia-livliv.js, assets/katia-enhancements-v3.js, assets/katia-emotions.js, assets/katia-voice.js, assets/katia-power-center.js, assets/katia-intro.js, assets/favicon.svg, assets/katia-avatar.webp, assets/katia-emotions.webp, 1202-efce68.livliv, sitemap.xml y robots.txt.
+
+**Resultados:**
+- Las rutas locales declaradas por index.html existen en la rama de auditoría.
+- Los recursos visuales y el modelo LivLiv también existen; se verificaron los archivos binarios mediante lectura Base64 para evitar confundir un error de decodificación UTF-8 con un archivo ausente.
+- El script de expresiones carga katia-intro.js; el archivo está presente.
+- La referencia de salto #main-content tiene un destino existente.
+- El enlace de regreso de 404.html apunta a /katia-ai/, la ruta base del proyecto GitHub Pages.
+- No se encontraron referencias internas rotas en el conjunto revisado.
+
+**Límites de esta revisión:** es una comprobación estática de rutas en la rama. No equivale a una prueba HTTP desde un navegador publicado. Los servicios externos (CDN, GitHub Raw, Hugging Face y endpoints Worker) pueden tener disponibilidad, CORS o respuestas variables; no se certifican como operativos en este punto.
+
+**Resultado:** no se realizaron cambios funcionales porque no se detectaron enlaces internos rotos que requirieran reparación. La rama main, el sitio publicado y los Workers permanecen intactos.
