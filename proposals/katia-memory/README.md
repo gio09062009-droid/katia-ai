@@ -1,52 +1,37 @@
-# Propuesta: limitador atómico de creación de sesiones
+# Katia Memory — propuesta aislada de rate limiting
 
-**Estado:** propuesta aislada; no integrada en el Worker activo y no desplegada.
+**Estado:** propuesta; no integrada en el Worker activo y no desplegada.
+
+## Archivos
+- `rate-limit.js`: helper HMAC-SHA-256 y UPSERT + RETURNING atómico.
+- `cleanup.sql`: SQL de purga de filas antiguas del limitador.
+- `RATE_LIMIT_SESIONES_HMAC.md`: hallazgo, diseño, integración y plan de pruebas.
 
 ## Hallazgo confirmado
+`POST /v1/session` usa SHA-256 simple de `CF-Connecting-IP`, hace un UPSERT y luego un SELECT separado. La tabla existente contiene `ip_hash TEXT PRIMARY KEY`, `window_start INTEGER NOT NULL`, `attempts INTEGER NOT NULL DEFAULT 0` y `CHECK(length(ip_hash)=64)`. No requiere migración.
 
-El Worker desplegado katia-memory calcula actualmente SHA-256(CF-Connecting-IP), hace un UPSERT y luego un SELECT separado para consultar los intentos. Esto presenta dos problemas:
+## Diseño propuesto
+1. HMAC-SHA-256 con secreto exclusivo `KATIA_MEMORY_RATE_LIMIT_SECRET` de al menos 32 bytes.
+2. Contexto HMAC `katia-memory-session-rate:v1:`.
+3. Fallar cerrado si falta el secreto o `CF-Connecting-IP`.
+4. Un UPSERT + RETURNING devuelve contador y ventana en la misma operación.
+5. 10 intentos permitidos por IP en ventana de una hora; desde el 11 se bloquea. Contador saturado en 11.
+6. Purga diaria de filas del limitador con más de 24 horas.
+7. La IP no se almacena en claro. HMAC es seudonimización, no anonimización.
 
-- El hash simple no usa un secreto y permite correlación/precomputación si se conoce el espacio de direcciones.
-- El SELECT separado puede observar un contador distinto bajo concurrencia; la decisión no queda ligada al incremento hecho por esa misma petición.
+## Entorno de pruebas
+La cuenta tiene `katia-db` y `katia-skills-registry`; no se identificó una D1 aislada para memoria. `katia-security-lab-memory` devuelve 404 antes de las rutas y no tiene bindings configurados. No sirve para probar la integración real.
 
-La tabla existente session_creation_limits admite una clave hexadecimal de 64 caracteres, por lo que puede reutilizarse sin migración.
+La validación local de SQLite/Node no sustituye una prueba real con D1. Hace falta crear o autorizar un Worker y una D1 de staging separados antes de integrar.
 
-## Cambio propuesto
+## Pruebas obligatorias
+- Intentos 1–10 permitidos; 11 y siguientes bloqueados.
+- Concurrencia en el límite sin permisos adicionales.
+- Ventana vencida reinicia contador.
+- IPs distintas y redes compartidas.
+- Secreto ausente/corto, IP ausente y fallo D1 no crean sesión.
+- Rotación del secreto y purga de filas antiguas.
+- Respuestas 429/503 sin filtrar IP, hash ni secreto.
+- Verificar logs, latencia y coste.
 
-1. Calcular HMAC-SHA-256 de la IP con un secreto dedicado KATIA_MEMORY_RATE_LIMIT_SECRET (mínimo 32 caracteres).
-2. Fallar de forma cerrada si falta el secreto o no llega CF-Connecting-IP; responder 503 genérico, sin crear sesión.
-3. Usar un único INSERT ... ON CONFLICT ... DO UPDATE ... RETURNING attempts.
-4. Mantener el umbral actual: 10 intentos permitidos por IP por ventana fija de 1 hora; desde el intento 11 se devuelve 429.
-5. Saturar el contador en 11 para evitar incrementos innecesarios durante el bloqueo.
-6. Limpiar filas antiguas mediante un trigger programado diario. La propuesta incluye la función, pero no configura un Cron Trigger.
-7. No registrar ni almacenar la IP en claro. El secreto debe ser exclusivo de este Worker.
-
-## Integración sugerida
-
-En POST /v1/session, sustituir el bloque actual de SHA-256 + UPSERT + SELECT por:
-
-    const rate = await checkSessionCreationLimit(request, env, env[DB]);
-    if (!rate.allowed) return json({ error: "RATE_LIMITED" }, 429, headers);
-
-Importar la función desde el módulo propuesto. En el catch, mapear RATE_LIMIT_SECRET_NOT_CONFIGURED, CLIENT_IP_UNAVAILABLE y errores D1 a una respuesta 503 sin exponer detalles internos.
-
-Añadir un handler scheduled que llame a purgeOldRateLimitRows(env[DB]); configurar el Cron Trigger por separado solo después de aprobar y probar el cambio.
-
-## Pruebas requeridas antes de integrar
-
-- 1.º y 10.º intento permitidos; 11.º y siguientes bloqueados.
-- Dos peticiones concurrentes en el límite no deben conseguir ambas un permiso adicional.
-- Una ventana vencida reinicia el contador a 1.
-- IP distintas generan claves distintas; misma IP y mismo secreto producen la misma clave.
-- Rotar el secreto produce claves nuevas; documentar que las filas antiguas se eliminan con la limpieza.
-- Secreto ausente/corto, IP ausente y fallo D1: no se crea perfil ni sesión.
-- Verificar respuesta 429 y 503 sin filtrar IP, hash ni secretos.
-- Verificar limpieza de filas antiguas sin tocar otras tablas.
-
-## Validación realizada
-
-- La sentencia SQL UPSERT ... RETURNING se ejecutó localmente con SQLite 3.46.1 y devolvió el contador actualizado.
-- El esquema real de session_creation_limits fue leído en modo consulta: ip_hash TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, CHECK(length(ip_hash)=64).
-- No se aplicaron consultas de escritura, migraciones, cambios de secretos, despliegues ni cambios de configuración en Cloudflare.
-
-**Importante:** la prueba local de SQLite no sustituye una prueba de integración con D1 en un entorno aislado. La documentación oficial de D1 confirma el patrón RETURNING con .first(); aun así, falta una prueba de integración en una base D1 aislada antes de integrar.
+**No ejecutar `cleanup.sql` ni integrar el módulo en producción sin pruebas, revisión y autorización expresa.**
