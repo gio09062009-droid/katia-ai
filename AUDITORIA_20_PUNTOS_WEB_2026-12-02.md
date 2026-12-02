@@ -16,8 +16,8 @@
 | 9 | Favicon | Preparado en rama | Se añadió `assets/favicon.svg` y se enlazó desde la página principal y la 404. |
 | 10 | Alt de imágenes | Correcto en HTML | Los dos elementos `<img>` encontrados incluyen texto alternativo. |
 | 11 | Imágenes comprimidas | Parcial | El avatar usa WebP y el archivo local existe. No se midió calidad visual ni se hizo una auditoría completa de todos los recursos. |
-| 12 | Velocidad | Pendiente de medición | Se cargan siete bibliotecas externas de documentos de forma síncrona. Conviene medir antes de cambiar la carga para no romper Office Studio. |
-| 13 | Contraste | Pendiente de prueba | No se ejecutó una prueba automatizada de contraste WCAG. |
+| 12 | Velocidad | Riesgo identificado | Siete bibliotecas externas de documentos se cargan sin `defer` en el `<head>` y pueden retrasar el primer render. No se midió aún con Lighthouse/Pagespeed. |
+| 13 | Contraste | Riesgo identificado | El color secundario `#806d96` sobre el fondo claro `#f3eaff` da aproximadamente 3.97:1, por debajo del 4.5:1 requerido para texto normal WCAG AA. Requiere auditoría de todos los estados y fondos. |
 | 14 | Diseño móvil | Parcialmente correcto | Hay meta viewport, estilos flexibles y media queries hasta 760 px. Falta prueba funcional en varios tamaños/dispositivos. |
 | 15 | Página 404 | Preparado en rama | Se añadió `404.html` con diseño adaptable y enlace de regreso a Katia. |
 | 16 | Enlaces rotos | Parcial | Los seis recursos locales principales referenciados (avatar y cinco scripts) existen. No hay enlaces HTML `<a>` en el documento; no se probaron todos los endpoints externos en ejecución. |
@@ -60,3 +60,17 @@ Estas correcciones están únicamente en la rama de auditoría. No se publicaron
 La propuesta de limitación por IP fue reforzada para usar HMAC-SHA-256 con un Secret del Worker, en vez de un hash simple de IP. Se probó localmente la función HMAC (misma clave produce el mismo identificador, clave distinta produce otro y clave corta se rechaza) y el UPSERT/RETURNING de SQLite (incremento y reinicio de ventana). Estas pruebas aisladas no equivalen a ejecutar el Worker completo en Cloudflare D1.
 
 Se creó además `proposals/katia-visitor/DISENO_PRIVACIDAD_Y_BORRADO.md` para diseñar un flujo de eliminación que no confíe únicamente en el visitorId. La eliminación sigue sin implementarse.
+
+## Revisión adicional de rendimiento y accesibilidad
+### Rendimiento
+Se encontraron siete bibliotecas externas en el `<head>` sin `defer`: PptxGenJS, Mammoth, XLSX, PDF.js, JSZip, jsPDF y docx. Esto puede bloquear el análisis inicial del HTML mientras se descargan. Como Office Studio es una función secundaria, una mejora candidata es cargar estas bibliotecas bajo demanda cuando el usuario abre Office Studio o selecciona una tarea documental.
+
+No se cambió su carga porque hay dependencias entre bibliotecas y eventos inline; se debe probar el flujo completo de lectura y creación de DOCX/XLSX/PPTX/PDF antes de tocarlo. No se dispone todavía de una medición Lighthouse real.
+
+### Contraste
+Cálculo preliminar de contraste WCAG:
+- `#806d96` sobre `#f3eaff`: **3.97:1** (no alcanza 4.5:1 para texto normal).
+- `#302044` sobre `#f3eaff`: **12.73:1** (alcanza AA).
+- Blanco sobre `#9333ea`: **5.38:1** (alcanza AA).
+
+El color secundario también se usa en la navegación oscura; hace falta definir tokens distintos para superficies claras y oscuras, en lugar de oscurecer o aclarar globalmente el mismo color. Estos cálculos son una comprobación de pares conocidos, no una auditoría completa de contraste en todos los componentes, estados, transparencias y tamaños de texto.
