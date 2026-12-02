@@ -237,4 +237,4 @@ Se corrigió en la rama de auditoría la construcción de tarjetas de Katia Skil
 **Estado:** inspección estática solamente. Sin pruebas CDN/SRI, navegador Android, ni staging.
 
 ### Estado de rama actualizado
-La comparación más reciente con main informa 101 commits por delante, 0 por detrás y 30 archivos modificados o añadidos. No se integró ni desplegó esta rama; el sitio principal, Workers y bases de datos permanecen fuera del alcance.
+La comparación más reciente con main informa 103 commits por delante, 0 por detrás y 30 archivos modificados o añadidos. No se integró ni desplegó esta rama; el sitio principal, Workers y bases de datos permanecen fuera del alcance.
