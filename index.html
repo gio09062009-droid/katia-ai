@@ -493,8 +493,8 @@ footer{color:#806d96}
  </div>
  <div class="header-actions">
   <button class="office-open" onclick="abrirOffice()">🏢 Office Studio</button>
-  <button class="icon-btn" onclick="abrirPanel('memory')">🧠</button>
-  <button class="icon-btn" onclick="abrirPanel('settings')">⚙️</button>
+  <button class="icon-btn" type="button" aria-label="Abrir memorias" title="Memorias" onclick="abrirPanel('memory')">🧠</button>
+  <button class="icon-btn" type="button" aria-label="Abrir configuración" title="Configuración" onclick="abrirPanel('settings')">⚙️</button>
  </div>
 </header>
 
@@ -528,13 +528,13 @@ footer{color:#806d96}
      <div class="provider-status" id="brainStatus">🧠 Cerebro: Katia 3.1 (V1)</div>
      <div class="provider-status" id="voiceStatus">🎙️ Voz: automática</div>
     </div>
-    <button class="icon-btn" onclick="limpiarChat()">🗑️</button>
+    <button class="icon-btn" type="button" aria-label="Limpiar conversación" title="Limpiar conversación" onclick="limpiarChat()">🗑️</button>
    </div>
-   <div class="messages" id="messages"></div>
+   <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversación con Katia"></div>
    <div class="composer">
-    <button class="mic-btn" id="micButton" onclick="alternarMicrofono()">🎙️</button>
-    <input id="userInput" placeholder="Escribile algo a Katia..." autocomplete="off">
-    <button class="send-btn" id="sendButton" onclick="enviarMensaje()">➤</button>
+    <button class="mic-btn" id="micButton" type="button" aria-label="Usar entrada por voz" title="Hablar con Katia" onclick="alternarMicrofono()">🎙️</button>
+    <input id="userInput" type="text" aria-label="Mensaje para Katia" placeholder="Escribile algo a Katia..." autocomplete="off">
+    <button class="send-btn" id="sendButton" type="button" aria-label="Enviar mensaje" title="Enviar mensaje" onclick="enviarMensaje()">➤</button>
    </div>
   </section>
  </main>
