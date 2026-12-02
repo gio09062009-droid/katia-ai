@@ -15,7 +15,7 @@
 | 8 | Google Business Profile | No aplica | Katia es una aplicación web, no una sede o negocio local que necesite ficha física. |
 | 9 | Favicon | Preparado en rama | Se añadió `assets/favicon.svg` y se enlazó desde la página principal y la 404. |
 | 10 | Alt de imágenes | Correcto en HTML | Los dos elementos `<img>` encontrados incluyen texto alternativo. |
-| 11 | Imágenes comprimidas | Parcial | El avatar usa WebP y el archivo local existe. No se midió calidad visual ni se hizo una auditoría completa de todos los recursos. |
+| 11 | Imágenes comprimidas | Optimizado parcialmente | El avatar WebP pesa aproximadamente 5 KB y las dos etiquetas `<img>` reutilizan ese recurso. Falta revisar visualmente nitidez/calidad y recursos gráficos cargados indirectamente por LivLiv/CDN. |
 | 12 | Velocidad | Optimización aplicada en rama | Las siete bibliotecas de Office Studio ahora se cargan bajo demanda al abrir el módulo. Falta medir Lighthouse/PageSpeed y verificar Android. |
 | 13 | Contraste | Mejorado en rama | Los pares revisados superan 4.5:1; se añadieron foco visible, enlace para saltar al contenido y soporte para reducir movimiento. Los diálogos tienen gestión de foco y controles con nombres accesibles. Falta prueba real con teclado/lector de pantalla; no es certificación WCAG completa. |
 | 14 | Diseño móvil | Estructura adaptable verificada estáticamente | Hay meta viewport, estilos flexibles, menú inferior y reglas hasta 760 px; se revisaron los seis destinos de navegación y el ancho de controles. Falta probar en Android real, orientación horizontal y anchos de 320/360/390 px. |
