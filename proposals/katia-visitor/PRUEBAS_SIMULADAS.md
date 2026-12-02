@@ -25,7 +25,7 @@ También se comprobó que el código puede compilarse como módulo después de a
 
 ## Qué no demuestran estas pruebas
 
-- No validan la semántica real de D1 ni la migración SQL contra SQLite/D1.
+- La migración y el UPSERT del limitador se ejecutaron además en una base SQLite local temporal: ambos pasaron. Esto no sustituye la prueba contra D1 real.
 - No prueban latencia, concurrencia, límites de cuenta ni comportamiento real de Cloudflare.
 - No sustituyen pruebas de integración desde el frontend real.
 - El límite de 120/minuto se aplica por IP hasheada y puede afectar a grupos grandes detrás de una misma red; se debe observar en staging.
