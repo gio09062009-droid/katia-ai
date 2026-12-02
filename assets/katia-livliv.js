@@ -257,6 +257,25 @@
     }
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
-  else init();
+  // Dejar que el contenido principal pinte antes de iniciar WebGL y descargar el modelo.
+  function scheduleInit() {
+    const start = () => {
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(init, { timeout: 1200 });
+      } else {
+        window.setTimeout(init, 80);
+      }
+    };
+    if ("requestAnimationFrame" in window) {
+      window.requestAnimationFrame(() => window.requestAnimationFrame(start));
+    } else {
+      window.setTimeout(start, 80);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", scheduleInit, { once: true });
+  } else {
+    scheduleInit();
+  }
 })();
