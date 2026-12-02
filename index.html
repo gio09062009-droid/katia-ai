@@ -5,6 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090611">
 <title>Katia AI 💜</title>
+<meta name="description" content="Katia AI es una asistente virtual web con conversación, voz y herramientas para documentos y aprendizaje.">
+<link rel="canonical" href="https://gio09062009-droid.github.io/katia-ai/">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Katia AI 💜">
+<meta property="og:description" content="Una asistente virtual web con conversación, voz y herramientas para documentos y aprendizaje.">
+<meta property="og:url" content="https://gio09062009-droid.github.io/katia-ai/">
+<meta property="og:site_name" content="Katia AI">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Katia AI 💜">
+<meta name="twitter:description" content="Una asistente virtual web con conversación, voz y herramientas para documentos y aprendizaje.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Katia AI",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "Web",
+  "url": "https://gio09062009-droid.github.io/katia-ai/",
+  "description": "Asistente virtual web con conversación, voz y herramientas para documentos y aprendizaje."
+}
+</script>
 
 <!-- BIBLIOTECAS -->
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js"></script>
@@ -429,8 +451,21 @@ footer{color:#806d96}
 #visitorGate .visitor-error{min-height:20px;color:#fda4af;font-size:12px;text-align:center;margin-top:10px}
 #visitorGate .visitor-privacy{font-size:10px;color:#9d8aad}
 
+
+/* Accesibilidad: foco visible y respeto por preferencias de movimiento. */
+:focus-visible{outline:3px solid #f0abfc!important;outline-offset:3px!important}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* Contraste AA en los textos secundarios identificados en la auditoría. */
+.skill-card .desc{color:var(--text,#302044)}
+.main-nav .nav-btn{color:#b9a7cb}
+.skip-link{position:absolute;z-index:10000;top:8px;left:8px;transform:translateY(-160%);padding:10px 14px;border:2px solid #f0abfc;border-radius:10px;background:#2e1644;color:#fff;font-weight:700;text-decoration:none}
+.skip-link:focus,.skip-link:focus-visible{transform:translateY(0);outline:3px solid #fff;outline-offset:3px}
+
 </style>
-  <link rel="stylesheet" href="assets/katia-enhancements.css?v=5">\n</head>
+  <link rel="stylesheet" href="assets/katia-enhancements.css?v=5">
+</head>
 
 <body>
 <section id="visitorGate" aria-labelledby="visitorTitle">
@@ -450,6 +485,7 @@ footer{color:#806d96}
 </section>
 
 <div class="app">
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 <header>
  <div class="brand">
   <div class="brand-icon"><img src="assets/katia-avatar.webp" alt="Katia"></div>
@@ -457,14 +493,14 @@ footer{color:#806d96}
  </div>
  <div class="header-actions">
   <button class="office-open" onclick="abrirOffice()">🏢 Office Studio</button>
-  <button class="icon-btn" onclick="abrirPanel('memory')">🧠</button>
-  <button class="icon-btn" onclick="abrirPanel('settings')">⚙️</button>
+  <button class="icon-btn" type="button" aria-label="Abrir memorias" title="Memorias" onclick="abrirPanel('memory')">🧠</button>
+  <button class="icon-btn" type="button" aria-label="Abrir configuración" title="Configuración" onclick="abrirPanel('settings')">⚙️</button>
  </div>
 </header>
 
 <!-- ==================== SECCIÓN CHAT ==================== -->
 <section id="section-chat" class="section active">
- <main class="chat-main">
+ <main class="chat-main" id="main-content" tabindex="-1">
   <section class="left">
    <div class="orb-area">
     <div class="orb-ring"></div>
@@ -492,13 +528,13 @@ footer{color:#806d96}
      <div class="provider-status" id="brainStatus">🧠 Cerebro: Katia 3.1 (V1)</div>
      <div class="provider-status" id="voiceStatus">🎙️ Voz: automática</div>
     </div>
-    <button class="icon-btn" onclick="limpiarChat()">🗑️</button>
+    <button class="icon-btn" type="button" aria-label="Limpiar conversación" title="Limpiar conversación" onclick="limpiarChat()">🗑️</button>
    </div>
-   <div class="messages" id="messages"></div>
+   <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversación con Katia"></div>
    <div class="composer">
-    <button class="mic-btn" id="micButton" onclick="alternarMicrofono()">🎙️</button>
-    <input id="userInput" placeholder="Escribile algo a Katia..." autocomplete="off">
-    <button class="send-btn" id="sendButton" onclick="enviarMensaje()">➤</button>
+    <button class="mic-btn" id="micButton" type="button" aria-label="Usar entrada por voz" title="Hablar con Katia" onclick="alternarMicrofono()">🎙️</button>
+    <input id="userInput" type="text" aria-label="Mensaje para Katia" placeholder="Escribile algo a Katia..." autocomplete="off">
+    <button class="send-btn" id="sendButton" type="button" aria-label="Enviar mensaje" title="Enviar mensaje" onclick="enviarMensaje()">➤</button>
    </div>
   </section>
  </main>
@@ -519,8 +555,8 @@ footer{color:#806d96}
  </div>
 
  <div class="search-bar">
-  <input id="skillsSearch" placeholder="Buscar en mis Skills..." oninput="filtrarSkillsLocales()">
-  <select id="skillsFilter" onchange="filtrarSkillsLocales()">
+  <input id="skillsSearch" type="search" aria-label="Buscar en mis Skills" placeholder="Buscar en mis Skills..." oninput="filtrarSkillsLocales()">
+  <select id="skillsFilter" aria-label="Filtrar mis Skills" onchange="filtrarSkillsLocales()">
    <option value="all">Todas</option>
    <option value="active">Activas</option>
    <option value="inactive">Inactivas</option>
@@ -546,8 +582,8 @@ footer{color:#806d96}
  </div>
 
  <div class="search-bar">
-  <input id="storeSearch" placeholder="Buscar Skills..." oninput="filtrarStore()">
-  <select id="storeCategory" onchange="filtrarStore()">
+  <input id="storeSearch" type="search" aria-label="Buscar Skills en la tienda" placeholder="Buscar Skills..." oninput="filtrarStore()">
+  <select id="storeCategory" aria-label="Filtrar Skills por categoría" onchange="filtrarStore()">
    <option value="all">Todas las categorías</option>
    <option value="productivity">Productividad</option>
    <option value="creative">Creatividad</option>
@@ -726,11 +762,11 @@ footer{color:#806d96}
   <div class="document-panel">
    <h3>🧠 2. Inteligencia documental</h3>
    <div class="office-field">
-    <label>¿Qué querés que haga Katia?</label>
+    <label for="documentPrompt">¿Qué querés que haga Katia?</label>
     <textarea id="documentPrompt" placeholder="Ejemplo: Analizá este documento, explicame sus ideas principales y señalá qué debería mejorar."></textarea>
    </div>
    <div class="office-field">
-    <label>Modo de trabajo</label>
+    <label for="documentMode">Modo de trabajo</label>
     <select id="documentMode" onchange="actualizarDescripcionModo()">
      <option value="auto">✨ Análisis inteligente</option>
      <option value="parts">🧠 Análisis profundo por partes</option>
@@ -753,7 +789,7 @@ footer{color:#806d96}
    <p class="small-note">Describí lo que necesitás y Katia preparará el contenido para crear el archivo.</p>
    <div class="office-grid">
     <div class="office-field">
-     <label>Tipo de archivo</label>
+     <label for="newFileType">Tipo de archivo</label>
      <select id="newFileType" onchange="actualizarOpcionesCreacion()">
       <option value="docx">Word (.docx)</option>
       <option value="xlsx">Excel (.xlsx)</option>
@@ -762,7 +798,7 @@ footer{color:#806d96}
      </select>
     </div>
     <div class="office-field">
-     <label>Nombre del archivo</label>
+     <label for="newFileName">Nombre del archivo</label>
      <input id="newFileName" placeholder="Mi documento">
     </div>
    </div>
@@ -770,7 +806,7 @@ footer{color:#806d96}
    <div id="pptxOptions" style="display:none">
     <div class="office-grid">
      <div class="office-field">
-      <label>Estilo de presentación</label>
+      <label for="pptxTheme">Estilo de presentación</label>
       <select id="pptxTheme">
        <option value="purple">Violeta futurista</option>
        <option value="blue">Azul profesional</option>
@@ -780,7 +816,7 @@ footer{color:#806d96}
       </select>
      </div>
      <div class="office-field">
-      <label>Diseño de diapositivas</label>
+      <label for="pptxLayout">Diseño de diapositivas</label>
       <select id="pptxLayout">
        <option value="modern">Moderno</option>
        <option value="minimal">Minimalista</option>
@@ -792,7 +828,7 @@ footer{color:#806d96}
 
    <div id="xlsxOptions" style="display:none">
     <div class="office-field">
-     <label>Estilo de tabla</label>
+     <label for="xlsxStyle">Estilo de tabla</label>
      <select id="xlsxStyle">
       <option value="purple">Violeta</option>
       <option value="blue">Azul profesional</option>
@@ -804,7 +840,7 @@ footer{color:#806d96}
    </div>
 
    <div class="office-field">
-    <label>Contenido e instrucciones</label>
+    <label for="newFileContent">Contenido e instrucciones</label>
     <textarea id="newFileContent" placeholder="Describí qué querés crear..."></textarea>
    </div>
    <button class="office-primary" id="createButton" onclick="crearDocumentoNuevo()">🚀 Crear archivo con Katia</button>
@@ -1610,7 +1646,7 @@ function limpiarChat(){
 function abrirMemoria(){
  document.getElementById("panelContent").innerHTML=`
  <p>🧠 Recuerdos guardados de Katia.</p>
- <textarea id="memoryInput" placeholder="Escribí algo que Katia debería recordar..."></textarea>
+ <textarea id="memoryInput" aria-label="Nuevo recuerdo para Katia" placeholder="Escribí algo que Katia debería recordar..."></textarea>
  <button class="action" onclick="guardarMemoria()">Guardar recuerdo</button>
  <div id="memoryList"></div>`;
  mostrarMemorias();
@@ -1657,7 +1693,7 @@ function mostrarMemorias(){
 function abrirDiario(){
  document.getElementById("panelContent").innerHTML=`
  <p>📖 Tu diario personal.</p>
- <textarea id="diaryInput" placeholder="Escribí una nueva entrada..."></textarea>
+ <textarea id="diaryInput" aria-label="Nueva entrada del diario" placeholder="Escribí una nueva entrada..."></textarea>
  <button class="action" onclick="guardarDiario()">Guardar entrada</button>
  <div id="diaryList"></div>`;
  mostrarDiario();
@@ -1692,7 +1728,7 @@ function mostrarDiario(){
 function abrirGustos(){
  document.getElementById("panelContent").innerHTML=`
  <p>✨ Cosas que te gustan.</p>
- <textarea id="likeInput" placeholder="Agregá algo que te guste..."></textarea>
+ <textarea id="likeInput" aria-label="Agregar un gusto" placeholder="Agregá algo que te guste..."></textarea>
  <button class="action" onclick="guardarGusto()">Guardar gusto</button>
  <div id="likesList"></div>`;
  mostrarGustos();
@@ -1810,7 +1846,8 @@ function mostrarSelectorVoces(){
   return `<option value="${uri.replace(/"/g,'&quot;')}"${seleccionada}>${v.name||"(sin nombre)"} · ${v.lang||""}</option>`;
  }).join("");
  contenedor.innerHTML = `
-  <select id="voiceSelect">
+  <label for="voiceSelect">Voz del navegador</label>
+  <select id="voiceSelect" aria-label="Seleccionar voz del navegador">
    <option value="">Automática (recomendada)</option>
    ${opciones}
   </select>
@@ -1825,12 +1862,12 @@ function abrirConfiguracion(){
  const brainV2 = brainV2Activo();
  document.getElementById("panelContent").innerHTML=`
  <h3>⚙️ Configuración</h3>
- <label>¿Cómo querés que te llame Katia?</label>
+ <label for="userNameInput">¿Cómo querés que te llame Katia?</label>
  <input id="userNameInput" placeholder="Tu nombre">
  <button class="action" onclick="guardarNombre()">Guardar nombre</button>
  <hr style="border-color:#ffffff22;margin:20px 0">
  <div class="provider-box">
-  <label>🧠 Proveedor de inteligencia artificial</label>
+  <label for="providerSelect">🧠 Proveedor de inteligencia artificial</label>
   <select id="providerSelect">
    <option value="auto">Automático (Groq + Gemini)</option>
    <option value="groq">Groq</option>
@@ -1841,7 +1878,7 @@ function abrirConfiguracion(){
  </div>
  <hr style="border-color:#ffffff22;margin:20px 0">
  <div class="provider-box">
-  <label>🧠 Cerebro de Katia</label>
+  <label for="brainV2Select">🧠 Cerebro de Katia</label>
   <select id="brainV2Select">
    <option value="off">Katia 3.1 (V1) — original</option>
    <option value="on">Brain V2 — experimental</option>
