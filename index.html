@@ -496,7 +496,7 @@ footer{color:#806d96}
    </div>
    <div class="orb-status">
     <strong>KATIA</strong>
-    <span id="statusText">🟢 En línea · Lista para hablar</span>
+    <span id="statusText" aria-live="polite">🟢 En línea · Lista para hablar</span>
    </div>
    <div class="quick-actions">
     <button onclick="saludar()">💜 Saludar</button>
@@ -517,7 +517,7 @@ footer{color:#806d96}
     </div>
     <button class="icon-btn" aria-label="Limpiar conversación" onclick="limpiarChat()">🗑️</button>
    </div>
-   <div class="messages" id="messages"></div>
+   <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversación con Katia"></div>
    <div class="composer">
     <button class="mic-btn" id="micButton" aria-label="Iniciar dictado por voz" onclick="alternarMicrofono()">🎙️</button>
     <input id="userInput" aria-label="Mensaje para Katia" placeholder="Escribile algo a Katia..." autocomplete="off">
@@ -743,7 +743,7 @@ footer{color:#806d96}
     📎 Seleccionar archivo DOCX, XLSX, PPTX o PDF
     <input type="file" id="documentFile" accept=".docx,.xlsx,.pptx,.pdf">
    </label>
-   <div class="office-status" id="fileStatus">Todavía no seleccionaste ningún archivo.</div>
+   <div class="office-status" id="fileStatus" role="status" aria-live="polite">Todavía no seleccionaste ningún archivo.</div>
   </div>
 
   <div class="document-panel">
@@ -763,7 +763,7 @@ footer{color:#806d96}
     <div class="mode-description" id="modeDescription"></div>
    </div>
    <button class="office-primary" id="analyzeButton" onclick="consultarDocumento()">✨ Trabajar con Katia</button>
-   <div class="office-status" id="documentStatus"></div>
+   <div class="office-status" id="documentStatus" role="status" aria-live="polite"></div>
    <div id="documentPreview"></div>
    <div class="document-actions">
     <button class="tool-btn" onclick="descargarDocumentoModificado()">📥 Descargar versión modificada</button>
@@ -831,7 +831,7 @@ footer{color:#806d96}
     <textarea id="newFileContent" placeholder="Describí qué querés crear..."></textarea>
    </div>
    <button class="office-primary" id="createButton" onclick="crearDocumentoNuevo()">🚀 Crear archivo con Katia</button>
-   <div class="office-status" id="createStatus"></div>
+   <div class="office-status" id="createStatus" role="status" aria-live="polite"></div>
   </div>
 
   <div class="office-modules">
