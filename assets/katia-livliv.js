@@ -274,13 +274,26 @@
   window.katiaLivLivSetTalking = (active) => { talking = !!active; };
 
   function connectSpeechState() {
-    if (typeof window.estadoOrb !== "function" || window.__katiaLivLivSpeechWrapped) return;
-    const original = window.estadoOrb;
-    window.estadoOrb = function (state, message) {
-      window.katiaLivLivSetTalking(state === "speaking");
-      return original.apply(this, arguments);
-    };
-    window.__katiaLivLivSpeechWrapped = true;
+    if (typeof window.estadoOrb === "function" && !window.__katiaLivLivSpeechWrapped) {
+      const originalStatus = window.estadoOrb;
+      window.estadoOrb = function (state, message) {
+        window.katiaLivLivSetTalking(state === "speaking");
+        return originalStatus.apply(this, arguments);
+      };
+      window.__katiaLivLivSpeechWrapped = true;
+    }
+    if (typeof window.cambiarExpresionKatia === "function" && !window.__katiaLivLivEmotionWrapped) {
+      const originalEmotion = window.cambiarExpresionKatia;
+      window.cambiarExpresionKatia = function (emotion) {
+        if (player) {
+          const smileStates = ["feliz", "sonrojada", "juguetona"];
+          player.setExpression(smileStates.includes(emotion) ? "smile" : null);
+          return true;
+        }
+        return originalEmotion.apply(this, arguments);
+      };
+      window.__katiaLivLivEmotionWrapped = true;
+    }
   }
 
   async function init() {
