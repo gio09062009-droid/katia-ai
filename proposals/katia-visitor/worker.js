@@ -37,12 +37,26 @@ function getCors(request) {
   return headers;
 }
 
-async function sha256(value) {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
+async function hmacIp(value, secret) {
+  if (typeof secret !== "string" || secret.length < 32) {
+    throw new Error("RATE_LIMIT_SECRET_MISSING");
+  }
+
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
     new TextEncoder().encode(value)
   );
-  return [...new Uint8Array(digest)]
+
+  return [...new Uint8Array(signature)]
     .map(byte => byte.toString(16).padStart(2, "0"))
     .join("");
 }
@@ -104,10 +118,13 @@ async function readJsonBounded(request, maxBytes = MAX_BODY_BYTES) {
 }
 
 async function isRateLimited(request, env) {
+  // HMAC evita que un hash simple de IP pueda comprobarse con diccionarios externos.
+  // RATE_LIMIT_SECRET debe configurarse como Secret del Worker (mínimo 32 caracteres).
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const ipHash = await sha256(ip);
+  const ipHash = await hmacIp(ip, env.RATE_LIMIT_SECRET);
 
-  await env.DB.prepare(`
+  // Un único UPSERT con RETURNING evita la lectura separada y reduce carreras.
+  const row = await env.DB.prepare(`
     INSERT INTO visitor_rate_limits (ip_hash, window_start, attempts)
     VALUES (?, unixepoch(), 1)
     ON CONFLICT(ip_hash) DO UPDATE SET
@@ -119,11 +136,8 @@ async function isRateLimited(request, env) {
         WHEN window_start <= unixepoch() - ? THEN unixepoch()
         ELSE window_start
       END
-  `).bind(ipHash, RATE_WINDOW_SECONDS, RATE_WINDOW_SECONDS).run();
-
-  const row = await env.DB.prepare(
-    "SELECT attempts FROM visitor_rate_limits WHERE ip_hash = ?"
-  ).bind(ipHash).first();
+    RETURNING attempts
+  `).bind(ipHash, RATE_WINDOW_SECONDS, RATE_WINDOW_SECONDS).first();
 
   return Number(row?.attempts || 0) > RATE_LIMIT;
 }
@@ -152,6 +166,11 @@ export default {
       return json({ error: "Servicio temporalmente no disponible" }, 503, cors);
     }
 
+    if (typeof env.RATE_LIMIT_SECRET !== "string" || env.RATE_LIMIT_SECRET.length < 32) {
+      // Fallar de forma cerrada: no procesar eventos sin el limitador configurado.
+      return json({ error: "Servicio temporalmente no disponible" }, 503, cors);
+    }
+
     try {
       if (await isRateLimited(request, env)) {
         return json(
@@ -171,7 +190,7 @@ export default {
       }
 
       if (event === "entry") {
-        // Limpia hashes de IP cuyo intervalo de rate limit ya expiró hace más de 24 h.
+        // Limpieza oportunista; no sustituye una tarea programada de mantenimiento.
         await env.DB.prepare(
           "DELETE FROM visitor_rate_limits WHERE window_start < unixepoch() - 86400"
         ).run();
@@ -255,6 +274,7 @@ export default {
         );
       }
 
+      // No registrar la IP ni el valor de RATE_LIMIT_SECRET en logs.
       console.error("katia-visitor request failed:", message);
       return json({ error: "No se pudo guardar el registro" }, 500, cors);
     }
