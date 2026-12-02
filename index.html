@@ -29,13 +29,13 @@
 </script>
 
 <!-- BIBLIOTECAS -->
-<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+
+
+
+
+
+
+
 
 <style>
 :root{
@@ -1907,7 +1907,48 @@ function cerrarPanel(event){
  document.getElementById("overlay").classList.remove("open");
 }
 
-function abrirOffice(){document.getElementById("officeOverlay").classList.add("open");}
+const OFFICE_LIBRARY_SOURCES=[
+ ["PptxGenJS","https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js"],
+ ["mammoth","https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"],
+ ["XLSX","https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"],
+ ["pdfjsLib","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"],
+ ["JSZip","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"],
+ ["jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"],
+ ["docx","https://unpkg.com/docx@8.5.0/build/index.umd.js"]
+];
+let officeLibrariesPromise=null;
+function cargarScriptOffice(globalName,src){
+ if(window[globalName])return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src=src;script.async=true;script.dataset.officeLibrary=globalName;
+  script.onload=()=>window[globalName]?resolve():reject(new Error("La biblioteca "+globalName+" no se inicializó."));
+  script.onerror=()=>{script.remove();reject(new Error("No se pudo cargar "+globalName+"."));};
+  document.head.appendChild(script);
+ });
+}
+function cargarBibliotecasOffice(){
+ if(officeLibrariesPromise)return officeLibrariesPromise;
+ officeLibrariesPromise=Promise.all(OFFICE_LIBRARY_SOURCES.map(([name,src])=>cargarScriptOffice(name,src)))
+  .then(()=>true)
+  .catch(error=>{officeLibrariesPromise=null;throw error;});
+ return officeLibrariesPromise;
+}
+async function abrirOffice(){
+ document.getElementById("officeOverlay").classList.add("open");
+ const archivo=document.getElementById("documentFile");
+ const analizar=document.getElementById("analyzeButton");
+ const crear=document.getElementById("createButton");
+ archivo.disabled=true;analizar.disabled=true;crear.disabled=true;
+ estadoOffice("createStatus","⏳ Preparando las herramientas de documentos...");
+ try{
+  await cargarBibliotecasOffice();
+  archivo.disabled=false;analizar.disabled=false;crear.disabled=false;
+  estadoOffice("createStatus","✅ Office Studio está listo.");
+ }catch(error){
+  estadoOffice("createStatus","⚠️ No se pudieron cargar las herramientas: "+error.message+" Cerrá y volvé a abrir Office Studio para reintentar.");
+ }
+}
 function cerrarOffice(){document.getElementById("officeOverlay").classList.remove("open");}
 
 function exportarDatos(){
