@@ -486,7 +486,7 @@ footer{color:#806d96}
 </header>
 
 <!-- ==================== SECCIÓN CHAT ==================== -->
-<section id="section-chat" class="section active">
+<section id="section-chat" tabindex="-1" class="section active">
  <main class="chat-main" id="main-content" tabindex="-1">
   <section class="left">
    <div class="orb-area">
@@ -528,7 +528,7 @@ footer{color:#806d96}
 </section>
 
 <!-- ==================== SECCIÓN SKILLS ==================== -->
-<section id="section-skills" class="section">
+<section id="section-skills" tabindex="-1" class="section">
  <div class="page-header">
   <div>
    <h2>🧩 Skills</h2>
@@ -556,7 +556,7 @@ footer{color:#806d96}
 </section>
 
 <!-- ==================== SECCIÓN STORE ==================== -->
-<section id="section-store" class="section">
+<section id="section-store" tabindex="-1" class="section">
  <div class="page-header">
   <div>
    <h2>🏪 Katia Store</h2>
@@ -591,7 +591,7 @@ footer{color:#806d96}
 </section>
 
 <!-- ==================== SECCIÓN PERFIL ==================== -->
-<section id="section-profile" class="section">
+<section id="section-profile" tabindex="-1" class="section">
  <div class="page-header">
   <div>
    <h2>👤 Perfil</h2>
@@ -618,7 +618,7 @@ footer{color:#806d96}
 </section>
 
 <!-- ==================== SECCIÓN CONFIG ==================== -->
-<section id="section-config" class="section">
+<section id="section-config" tabindex="-1" class="section">
  <div class="page-header">
   <div>
    <h2>⚙️ Configuración</h2>
@@ -632,7 +632,7 @@ footer{color:#806d96}
 
 
 <!-- ==================== KATIA TUTOR 1.0 ==================== -->
-<section id="section-tutor" class="section">
+<section id="section-tutor" tabindex="-1" class="section">
  <div class="tutor-wrap">
   <div class="page-header">
    <div><h2>🎓 Katia Tutor 1.0</h2><p>Aprendé a tu ritmo, con clases y preguntas adaptativas.</p></div>
@@ -1172,7 +1172,7 @@ function cambiarSeccion(nombre){
 
  const sec = document.getElementById("section-"+nombre);
  const btn = document.querySelector(`.nav-btn[data-section="${nombre}"]`);
- if(sec) sec.classList.add("active");
+ if(sec){sec.classList.add("active");const skip=document.querySelector(".skip-link");if(skip)skip.href="#"+sec.id;}
  if(btn){btn.classList.add("active");btn.setAttribute("aria-current","page");}
 
  if(nombre==="skills"){renderSkills();cargarSkillsRemotas();}
