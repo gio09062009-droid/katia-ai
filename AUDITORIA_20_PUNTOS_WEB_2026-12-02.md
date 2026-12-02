@@ -17,8 +17,8 @@
 | 10 | Alt de imágenes | Correcto en HTML | Los dos elementos `<img>` encontrados incluyen texto alternativo. |
 | 11 | Imágenes comprimidas | Parcial | El avatar usa WebP y el archivo local existe. No se midió calidad visual ni se hizo una auditoría completa de todos los recursos. |
 | 12 | Velocidad | Optimización aplicada en rama | Las siete bibliotecas de Office Studio ahora se cargan bajo demanda al abrir el módulo. Falta medir Lighthouse/PageSpeed y verificar Android. |
-| 13 | Contraste | Corregido parcialmente en rama | Los pares de texto revisados superan 4.5:1 y se añadió foco visible de doble contraste más soporte para reducir movimiento. Falta probar teclado, estados y lector de pantalla; no es certificación WCAG completa. |
-| 14 | Diseño móvil | Parcialmente correcto | Hay meta viewport, estilos flexibles y media queries hasta 760 px. Falta prueba funcional en varios tamaños/dispositivos. |
+| 13 | Contraste | Mejorado en rama | Los pares revisados superan 4.5:1; se añadieron foco visible, enlace para saltar al contenido y soporte para reducir movimiento. Los diálogos tienen gestión de foco y controles con nombres accesibles. Falta prueba real con teclado/lector de pantalla; no es certificación WCAG completa. |
+| 14 | Diseño móvil | Estructura adaptable verificada estáticamente | Hay meta viewport, estilos flexibles, menú inferior y reglas hasta 760 px; se revisaron los seis destinos de navegación y el ancho de controles. Falta probar en Android real, orientación horizontal y anchos de 320/360/390 px. |
 | 15 | Página 404 | Preparado en rama | Se añadió `404.html` con diseño adaptable y enlace de regreso a Katia. |
 | 16 | Enlaces rotos | Parcial | Los seis recursos locales principales referenciados (avatar y cinco scripts) existen. No hay enlaces HTML `<a>` en el documento; no se probaron todos los endpoints externos en ejecución. |
 | 17 | Anti-spam | En revisión | El Worker de visitantes aún necesita limitación. Hay una propuesta HMAC aislada; Katia Brain sí tiene límite de 30 solicitudes/60 s, pero su lectura de JSON debe acotarse por stream y el límite adelantarse antes del parseo. Nada está desplegado desde esta auditoría. |
@@ -132,3 +132,32 @@ La revisión detallada está en AUDITORIA_WORKERS_KATIA_2026-12-02.md. Las propu
 - Se incrementó la versión de caché de katia-enhancements.css a v6 para evitar que el navegador reutilice el CSS anterior.
 - Validación estática: llaves CSS balanceadas, reglas presentes y referencia v6 confirmada.
 - Pendiente: recorrer toda la interfaz solo con teclado, comprobar orden de foco, menús/paneles, estados dinámicos y lector de pantalla. No se añadió aún un enlace “saltar al contenido”.
+
+
+## Accesibilidad y navegación: segunda pasada (2026-12-02)
+
+### Mejoras añadidas en la rama
+- Enlace de salto al contenido principal; el destino se actualiza según la sección activa.
+- Las seis secciones pueden recibir foco como destino del enlace de salto.
+- Se añadieron nombres accesibles a los campos de chat, búsqueda, filtros, voz y controles de icono.
+- Se asociaron etiquetas visibles con sus campos de Office Studio y configuración.
+- Los paneles de Memoria/Diario/Gustos/Configuración y Office Studio se marcaron como diálogos con nombre y modalidad.
+- Al abrir un diálogo, el foco se mueve dentro; Tab/Shift+Tab queda contenido; Escape cierra; al cerrar se devuelve el foco al control que lo abrió.
+- La navegación actualiza aria-current="page" al cambiar de sección.
+- Se añadió soporte para prefers-reduced-motion y foco visible en el CSS; versión de caché actual v7.
+
+### Comprobaciones estáticas
+- 26 controles input/textarea/select revisados: no se detectaron controles sin nombre accesible en el HTML y las plantillas dinámicas inspeccionadas.
+- No se detectaron IDs duplicados ni referencias rotas de label/ARIA.
+- No se detectaron botones de solo icono sin aria-label.
+- Se encontraron los dos diálogos con aria-modal y aria-labelledby.
+- Se confirmó la presencia del enlace de salto, el control de Escape, el ciclo de foco y la devolución de foco.
+
+### Pendiente de prueba manual
+- Navegar todo Katia solo con teclado en Chrome Android y un navegador de escritorio.
+- Probar foco al abrir/cerrar cada panel y Office Studio, incluidas las rutas de error al cargar bibliotecas.
+- Probar TalkBack/lector de pantalla, orden de lectura, mensajes de estado y anuncios de cambios.
+- Comprobar 320, 360, 390, 412 y 768 px, tanto vertical como horizontal; revisar zoom al 200%.
+- Confirmar que los controles deshabilitados y estados de error conservan contraste suficiente.
+
+**Alcance:** estas mejoras están solo en la rama de auditoría. La comprobación fue estática; no se afirma certificación WCAG ni prueba visual real en dispositivos.
