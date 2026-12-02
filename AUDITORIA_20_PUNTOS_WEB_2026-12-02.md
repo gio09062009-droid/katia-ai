@@ -278,3 +278,6 @@ El almacenamiento del navegador no tiene cifrado propio en esta implementación.
 ### Alcance y límites
 
 Revisión estática del frontend de la rama `web-quality/phase-1-audit`. No se inspeccionó aquí la configuración interna de retención de Groq/Google ni se realizó captura de tráfico real. No se comprobó el contenido efectivo de la clave Gemini ni si está activa. No se modificó código, producción, Workers ni bases de datos.
+
+
+**Aclaración de verificación:** se buscó cada referencia a `STORAGE.apiKey` y `katia_gemini_key_4` en el `index.html` completo de esta rama. La cadena solo aparece en la declaración del objeto `STORAGE`; no se encontró lectura ni escritura de ese campo en el frontend revisado. Por tanto, se clasifica como clave heredada declarada pero aparentemente sin uso en este archivo, no como prueba de que una clave real esté almacenada. Queda pendiente revisar los demás scripts y versiones antiguas antes de eliminar la constante.
