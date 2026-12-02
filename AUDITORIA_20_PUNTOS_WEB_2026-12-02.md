@@ -217,3 +217,8 @@ Se amplió la revisión estática de los Workers:
 6. Revisión adulta/legal de los borradores antes de publicar avisos.
 
 **Conclusión:** la rama contiene mejoras y propuestas preparadas, pero no debe fusionarse todavía como una versión final. Las comprobaciones pendientes dependen de un navegador Android real, un preview y un entorno backend aislado.
+
+
+## Pasada adicional de DOM/XSS (2026-12-02)
+
+Se corrigió en la rama de auditoría la construcción de tarjetas de Katia Skills/Store y opciones de voz: los datos remotos y metadatos del navegador ahora se insertan mediante APIs DOM seguras (`textContent`, `createElement`, `addEventListener`) en lugar de concatenarse dentro de HTML y manejadores inline. Los scripts ejecutables inline pasaron comprobación sintáctica estática. Las pruebas con payloads y la regresión real en Android quedan pendientes de preview. Producción y Workers no fueron modificados.
