@@ -547,7 +547,10 @@ footer{color:#806d96}
    <h2>🧩 Skills</h2>
    <p>Administrá las habilidades instaladas y explorá nuevas</p>
   </div>
-  <button class="tool-btn" onclick="importarSkillGithub()">📦 Importar desde GitHub</button>
+  <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
+   <button class="tool-btn" onclick="importarSkillGithub()">📦 Implementar Skill</button>
+   <button class="tool-btn" onclick="importarPluginGithub()">🔌 Implementar Plugin</button>
+  </div>
  </div>
 
  <div class="notice">
@@ -566,6 +569,13 @@ footer{color:#806d96}
  <div id="skillsList" class="skills-grid">
   <!-- Se rellena por JS -->
  </div>
+
+ <div class="page-header" style="margin-top:28px">
+  <div><h3>🔌 Mis Plugins</h3><p>Plugins instalados en este dispositivo</p></div>
+ </div>
+ <div id="pluginsInstalledList" class="skills-grid">
+  <div class="empty-state">Conectá con Katia Extensions para cargar tus Plugins.</div>
+ </div>
 </section>
 
 <!-- ==================== SECCIÓN STORE ==================== -->
@@ -573,7 +583,7 @@ footer{color:#806d96}
  <div class="page-header">
   <div>
    <h2>🏪 Katia Store</h2>
-   <p>Tienda gratuita de Skills creadas por la comunidad</p>
+   <p>Skills y Plugins gratuitos aprobados por la comunidad</p>
   </div>
  </div>
 
@@ -599,7 +609,17 @@ footer{color:#806d96}
  </div>
 
  <div id="storeGrid" class="skills-grid">
-  <!-- Se rellena por JS con datos demo -->
+  <!-- Catálogo de Skills -->
+ </div>
+
+ <div class="page-header" style="margin-top:30px">
+  <div><h3>🔌 Plugins</h3><p>Conectores declarativos revisados por Gio Digital</p></div>
+ </div>
+ <div class="search-bar">
+  <input id="pluginsStoreSearch" type="search" aria-label="Buscar Plugins" placeholder="Buscar Plugins..." oninput="renderStorePlugins()">
+ </div>
+ <div id="pluginsStoreGrid" class="skills-grid">
+  <div class="empty-state">Cargando catálogo de Plugins...</div>
  </div>
 </section>
 
@@ -1016,6 +1036,136 @@ async function cargarCatalogoSkills(){
  }catch(error){storeSkillsError=error.message||"No se pudo conectar con el catálogo.";}
  finally{storeSkillsLoading=false;renderStore();}
 }
+
+/* KATIA EXTENSIONS · Plugins declarativos */
+const KATIA_EXTENSIONS_API="https://katia-extensions-skills-api.gio09062009.workers.dev";
+let remoteCatalogPlugins=[];
+let installedPlugins=[];
+let pluginsStoreLoading=false;
+let pluginsStoreError="";
+let pluginsInstalledLoading=false;
+let pluginsInstalledError="";
+async function pluginsFetch(path,payload={}){
+ const pair=await skillsDeviceKeyPair();
+ const spki=await crypto.subtle.exportKey("spki",pair.publicKey);
+ const publicKeySpki=skillsBase64Url(new Uint8Array(spki));
+ const challengeResponse=await fetch(KATIA_EXTENSIONS_API+"/api/plugins/identity/challenge",{
+  method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","Accept":"application/json"},
+  body:JSON.stringify({publicKeySpki,targetPath:path,payload})
+ });
+ let challenge={};try{challenge=await challengeResponse.json();}catch{}
+ if(!challengeResponse.ok||challenge.ok!==true||typeof challenge.message!=="string")throw new Error(challenge.error||"No se pudo autorizar el dispositivo.");
+ const signature=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},pair.privateKey,new TextEncoder().encode(challenge.message));
+ const deviceProof={challengeId:challenge.challengeId,publicKeySpki,signature:skillsBase64Url(new Uint8Array(signature))};
+ const response=await fetch(KATIA_EXTENSIONS_API+path,{
+  method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","Accept":"application/json"},
+  body:JSON.stringify({...payload,deviceProof})
+ });
+ let data={};try{data=await response.json();}catch{}
+ if(!response.ok||data.ok!==true)throw new Error(data.error||("Error del servidor: "+response.status));
+ return data;
+}
+function pluginEscape(value){return skillsEscape(String(value??""));}
+async function cargarCatalogoPlugins(){
+ if(pluginsStoreLoading)return;
+ pluginsStoreLoading=true;pluginsStoreError="";renderStorePlugins();
+ try{
+  const response=await fetch(KATIA_EXTENSIONS_API+"/api/plugins/catalog",{cache:"no-store",headers:{Accept:"application/json"}});
+  const data=await response.json();
+  if(!response.ok||data.ok!==true||!Array.isArray(data.plugins))throw new Error(data.error||"No se pudo cargar el catálogo de Plugins.");
+  remoteCatalogPlugins=data.plugins.map(item=>({pluginId:item.id,name:item.name,version:item.version,repository:item.repository,commitSha:item.commit_sha,approvedAt:item.approved_at,manifest:item.manifest||{}}));
+  await cargarPluginsInstalados();
+ }catch(error){pluginsStoreError=error.message||"No se pudo conectar con Katia Extensions.";}
+ finally{pluginsStoreLoading=false;renderStorePlugins();}
+}
+async function cargarPluginsInstalados(){
+ if(pluginsInstalledLoading)return;
+ pluginsInstalledLoading=true;pluginsInstalledError="";renderPluginsInstalados();
+ try{
+  const data=await pluginsFetch("/api/plugins/installed",{});
+  installedPlugins=Array.isArray(data.plugins)?data.plugins:[];
+ }catch(error){pluginsInstalledError=error.message||"No se pudieron cargar tus Plugins.";}
+ finally{pluginsInstalledLoading=false;renderPluginsInstalados();actualizarPerfil();}
+}
+function renderPluginsInstalados(){
+ const root=document.getElementById("pluginsInstalledList");if(!root)return;
+ if(pluginsInstalledLoading){root.innerHTML='<div class="empty-state">Cargando tus Plugins...</div>';return;}
+ if(pluginsInstalledError){root.innerHTML='<div class="empty-state"><strong>No se pudieron cargar tus Plugins</strong>'+pluginEscape(pluginsInstalledError)+'<br><button onclick="cargarPluginsInstalados()">Reintentar</button></div>';return;}
+ if(!installedPlugins.length){root.innerHTML='<div class="empty-state">Todavía no instalaste Plugins. Explorá el catálogo en Katia Store.</div>';return;}
+ root.innerHTML=installedPlugins.map(item=>{
+  const m=item.manifest||{},id=pluginEscape(item.pluginId),active=item.status==="enabled";
+  return '<div class="skill-card"><div class="icon">🔌</div><h3>'+pluginEscape(m.name||item.pluginId)+'</h3>'+
+   '<div class="meta">v'+pluginEscape(item.version)+' · '+(active?'<span class="badge ok">Activo</span>':'<span class="badge warn">Desactivado</span>')+'</div>'+
+   '<div class="desc">'+pluginEscape(m.description||"Plugin declarativo")+'</div>'+
+   '<div class="meta">Permisos: '+pluginEscape((item.grantedPermissions||[]).join(", ")||"Ninguno")+'</div>'+
+   '<div class="actions"><button onclick="cambiarEstadoPlugin(\''+id+'\',\''+(active?"disabled":"enabled")+'\')">'+(active?"Desactivar":"Activar")+'</button>'+
+   '<button onclick="desinstalarPlugin(\''+id+'\')">Desinstalar</button></div></div>';
+ }).join("");
+}
+function renderStorePlugins(){
+ const root=document.getElementById("pluginsStoreGrid");if(!root)return;
+ if(pluginsStoreLoading){root.innerHTML='<div class="empty-state">Cargando catálogo de Plugins...</div>';return;}
+ if(pluginsStoreError){root.innerHTML='<div class="empty-state"><strong>No se pudo conectar con Katia Extensions</strong>'+pluginEscape(pluginsStoreError)+'<br><button onclick="cargarCatalogoPlugins()">Reintentar</button></div>';return;}
+ const q=(document.getElementById("pluginsStoreSearch")?.value||"").toLowerCase();
+ const list=remoteCatalogPlugins.filter(p=>((p.name||"")+" "+(p.manifest.description||"")+" "+(p.manifest.provider?.name||"")).toLowerCase().includes(q));
+ if(!list.length){root.innerHTML='<div class="empty-state">Todavía no hay Plugins aprobados con esta búsqueda.</div>';return;}
+ root.innerHTML=list.map(p=>{
+  const id=pluginEscape(p.pluginId),installed=installedPlugins.find(x=>x.pluginId===p.pluginId);
+  const active=installed?.status==="enabled";
+  return '<div class="skill-card"><div class="icon">🔌</div><h3>'+pluginEscape(p.name)+'</h3>'+
+   '<div class="meta">v'+pluginEscape(p.version)+' · '+pluginEscape(p.manifest.provider?.name||"Comunidad")+'</div>'+
+   '<div class="desc">'+pluginEscape(p.manifest.description||"Sin descripción")+'</div>'+
+   '<div class="meta">Permisos: '+pluginEscape((p.manifest.permissions||[]).join(", ")||"Ninguno")+'</div>'+
+   '<div class="actions">'+(installed?
+    '<button onclick="cambiarEstadoPlugin(\''+id+'\',\''+(active?"disabled":"enabled")+'\')">'+(active?"Desactivar":"Activar")+'</button><button onclick="desinstalarPlugin(\''+id+'\')">Desinstalar</button>':
+    '<button class="primary" onclick="instalarPlugin(\''+id+'\')">Instalar</button>')+
+   '<button onclick="mostrarDetallePlugin(\''+id+'\')">Ver ficha</button></div></div>';
+ }).join("");
+}
+async function importarPluginGithub(){
+ const repository=(prompt("Escribí el repositorio público de GitHub en formato usuario/repositorio:")||"").trim();
+ if(!repository)return;
+ const parts=repository.split("/");
+ if(parts.length!==2||!parts[0]||!parts[1]){alert("Formato incorrecto. Ejemplo: usuario/repositorio");return;}
+ const branch=(prompt("Rama del repositorio:","main")||"main").trim();if(!branch)return;
+ try{
+  const response=await fetch(KATIA_EXTENSIONS_API+"/api/plugins/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({repository,branch})});
+  const data=await response.json();
+  if(!response.ok||data.ok!==true)throw new Error(data.error||"No se pudo enviar el Plugin.");
+  alert("Plugin enviado a revisión de Gio Digital. Cuando sea aprobado aparecerá en Katia Store. 💜");
+ }catch(error){alert("No se pudo enviar el Plugin: "+(error.message||error));}
+}
+async function instalarPlugin(pluginId){
+ const plugin=remoteCatalogPlugins.find(x=>x.pluginId===pluginId);if(!plugin)return;
+ const permissions=Array.isArray(plugin.manifest.permissions)?plugin.manifest.permissions:[];
+ if(!confirm("Vas a instalar "+plugin.name+" v"+plugin.version+".\n\nPermisos solicitados:\n"+(permissions.join("\n")||"Ninguno")+"\n\nSe instalará desactivado y no ejecutará código externo. ¿Autorizás estos permisos?"))return;
+ try{
+  await pluginsFetch("/api/plugins/install",{pluginId,version:plugin.version,approved:true,grantedPermissions:permissions});
+  alert("Plugin instalado y desactivado. Podés activarlo desde Skills. 💜");
+  await cargarPluginsInstalados();renderStorePlugins();
+ }catch(error){alert("No se pudo instalar el Plugin: "+(error.message||error));}
+}
+async function cambiarEstadoPlugin(pluginId,status){
+ const plugin=installedPlugins.find(x=>x.pluginId===pluginId);if(!plugin)return;
+ if(status==="enabled"&&!confirm("¿Querés activar "+(plugin.manifest?.name||pluginId)+"?"))return;
+ try{await pluginsFetch("/api/plugins/status",{pluginId,status});await cargarPluginsInstalados();renderStorePlugins();}
+ catch(error){alert("No se pudo cambiar el estado del Plugin: "+(error.message||error));}
+}
+async function desinstalarPlugin(pluginId){
+ if(!confirm("¿Desinstalar este Plugin de este dispositivo?"))return;
+ try{await pluginsFetch("/api/plugins/uninstall",{pluginId});await cargarPluginsInstalados();renderStorePlugins();}
+ catch(error){alert("No se pudo desinstalar el Plugin: "+(error.message||error));}
+}
+function mostrarDetallePlugin(pluginId){
+ const plugin=remoteCatalogPlugins.find(x=>x.pluginId===pluginId);if(!plugin)return;
+ const m=plugin.manifest||{};
+ const actions=(m.actions||[]).map(a=>a.name+" · "+a.method+" "+a.path+" · "+a.risk).join("\n");
+ alert(plugin.name+" v"+plugin.version+"\n\n"+(m.description||"")+
+  "\n\nProveedor: "+(m.provider?.name||"Comunidad")+
+  "\nPermisos: "+((m.permissions||[]).join(", ")||"Ninguno")+
+  "\n\nAcciones declaradas (no ejecutadas en esta versión):\n"+(actions||"Sin acciones"));
+}
+
 async function importarSkillGithub(){
  const repository=(prompt("Escribí el repositorio público de GitHub en formato usuario/repositorio:")||"").trim();
  if(!repository)return;
@@ -1188,8 +1338,8 @@ function cambiarSeccion(nombre){
  if(sec) sec.classList.add("active");
  if(btn) btn.classList.add("active");
 
- if(nombre==="skills"){renderSkills();cargarSkillsRemotas();}
- if(nombre==="store"){renderStore();cargarCatalogoSkills();}
+ if(nombre==="skills"){renderSkills();cargarSkillsRemotas();cargarPluginsInstalados();}
+ if(nombre==="store"){renderStore();cargarCatalogoSkills();cargarCatalogoPlugins();}
  if(nombre==="profile") actualizarPerfil();
  if(nombre==="config") renderConfigInline();
 }
