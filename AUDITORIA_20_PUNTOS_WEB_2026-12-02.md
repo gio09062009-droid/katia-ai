@@ -281,3 +281,17 @@ Revisión estática del frontend de la rama `web-quality/phase-1-audit`. No se i
 
 
 **Aclaración de verificación:** se buscó cada referencia a `STORAGE.apiKey` y `katia_gemini_key_4` en el `index.html` completo de esta rama. La cadena solo aparece en la declaración del objeto `STORAGE`; no se encontró lectura ni escritura de ese campo en el frontend revisado. Por tanto, se clasifica como clave heredada declarada pero aparentemente sin uso en este archivo, no como prueba de que una clave real esté almacenada. Queda pendiente revisar los demás scripts y versiones antiguas antes de eliminar la constante.
+
+
+## Punto 3/20: HTTPS y contenido mixto (2026-12-02)
+
+- El sitio utiliza el dominio `*.github.io`. GitHub documenta que los sitios GitHub Pages en dominios `github.io` creados después del 15-06-2016 se sirven automáticamente mediante HTTPS; HTTPS enforcement redirige peticiones HTTP a HTTPS.
+- Se revisó el `index.html` completo de la rama `web-quality/phase-1-audit`: no se encontraron referencias explícitas `http://` (0 coincidencias).
+- La revisión anterior del HTML había identificado recursos externos mediante HTTPS (CDN y GitHub Pages); no se detectó una URL de recurso inseguro en el HTML inspeccionado.
+- No se pudo completar desde este entorno una prueba HTTP→HTTPS contra el sitio desplegado, ni comprobar certificado, cadena TLS, cabeceras HSTS o recursos cargados en tiempo de ejecución. Tampoco se pudo confirmar el estado del ajuste “Enforce HTTPS” en Settings > Pages.
+- Por tanto, **HTTPS en el dominio github.io: compatible/esperado por plataforma; redirección y TLS del despliegue: pendiente de comprobación externa**. No se marca como auditoría TLS completa.
+- No se modificó configuración de Pages, código de producción, Workers ni DNS.
+
+**Prueba manual pendiente:** abrir `http://gio09062009-droid.github.io/katia-ai/` y comprobar que termina en la URL HTTPS; después abrir la versión HTTPS y verificar el candado del navegador. En GitHub: repositorio > Settings > Pages > confirmar “Enforce HTTPS” cuando la opción esté disponible. GitHub indica que los recursos HTTP incrustados generan contenido mixto y deben migrarse a HTTPS.
+
+Fuente oficial: https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https
