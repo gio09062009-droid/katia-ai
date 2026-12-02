@@ -145,3 +145,10 @@ Para video, si en el futuro se configuran todos los controles requeridos, aplica
 ## Decisión
 
 No se modifica el Worker desplegado ni se publica esta propuesta en producción. El Worker no tiene un entorno funcional aislado disponible para pruebas dinámicas. La integración requiere una fuente de código mantenible, un Worker de staging con bindings propios y pruebas de regresión antes de cualquier autorización de despliegue.
+
+
+## Validación local de la propuesta
+
+- `proposals/katia-braine/read-json-stream.js` contiene el helper separado para revisión.
+- Pasó `node --check` y pruebas smoke locales para JSON válido, cuerpo mayor al límite, JSON malformado y Content-Length no numérico.
+- No se probó todavía la cancelación de stream en el runtime real de Workers ni la integración con los handlers existentes.
