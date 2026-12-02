@@ -1,6 +1,6 @@
 const ORIGIN = "https://gio09062009-droid.github.io";
 const MAX_BODY_BYTES = 8_192;
-const RATE_LIMIT = 60;
+const RATE_LIMIT = 120;
 const RATE_WINDOW_SECONDS = 60;
 
 const H = {
