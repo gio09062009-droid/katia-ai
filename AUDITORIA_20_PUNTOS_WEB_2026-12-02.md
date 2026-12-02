@@ -21,7 +21,7 @@
 | 14 | Diseño móvil | Parcialmente correcto | Hay meta viewport, estilos flexibles y media queries hasta 760 px. Falta prueba funcional en varios tamaños/dispositivos. |
 | 15 | Página 404 | Preparado en rama | Se añadió `404.html` con diseño adaptable y enlace de regreso a Katia. |
 | 16 | Enlaces rotos | Parcial | Los seis recursos locales principales referenciados (avatar y cinco scripts) existen. No hay enlaces HTML `<a>` en el documento; no se probaron todos los endpoints externos en ejecución. |
-| 17 | Anti-spam | Pendiente | Hay un formulario de registro de visitante. No se encontró CAPTCHA/honeypot ni rate limit en el Worker de visitantes revisado. |
+| 17 | Anti-spam | Propuesta reforzada | El Worker activo aún no tiene rate limit. Se preparó una propuesta con límite por HMAC de IP, cuerpo máximo y pruebas pendientes; no está desplegada. |
 | 18 | Botón WhatsApp | No necesario por defecto | No se encontró enlace WhatsApp. Es opcional para una aplicación de IA; no conviene añadirlo sin un canal de soporte definido. |
 | 19 | Analítica | No detectada | No se encontró Google Analytics, GTM, Hotjar, Clarity ni Meta Pixel en el HTML revisado. Mantenerlo así reduce recopilación adicional. |
 | 20 | CTA único | No aplica literalmente | Katia es una aplicación interactiva con varias herramientas. La acción principal es enviar un mensaje; forzar un único CTA podría perjudicar la navegación. |
@@ -55,3 +55,8 @@ En `web-quality/phase-1-audit` se añadieron y verificaron:
 - `404.html`.
 
 Estas correcciones están únicamente en la rama de auditoría. No se publicaron ni se integraron en `main`. Las comprobaciones estáticas confirmaron que los archivos existen en GitHub y que las referencias principales coinciden. Aún falta probar la página 404 y los metadatos una vez desplegados en un entorno de prueba.
+
+## Revisión adicional del punto 17
+La propuesta de limitación por IP fue reforzada para usar HMAC-SHA-256 con un Secret del Worker, en vez de un hash simple de IP. Se probó localmente la función HMAC (misma clave produce el mismo identificador, clave distinta produce otro y clave corta se rechaza) y el UPSERT/RETURNING de SQLite (incremento y reinicio de ventana). Estas pruebas aisladas no equivalen a ejecutar el Worker completo en Cloudflare D1.
+
+Se creó además `proposals/katia-visitor/DISENO_PRIVACIDAD_Y_BORRADO.md` para diseñar un flujo de eliminación que no confíe únicamente en el visitorId. La eliminación sigue sin implementarse.
