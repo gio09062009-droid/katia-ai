@@ -134,3 +134,11 @@ body.katia-dark .katia-sidebar-toggle{background:#21152f;color:#f3eaff;border-co
 [role="dialog"]:focus {
   outline: none;
 }
+
+/* Contraste AA en tema oscuro: los textos secundarios no deben heredar tonos para fondos claros. */
+body.katia-dark .orb-status span,
+body.katia-dark .chat-top small,
+body.katia-dark .provider-status,
+body.katia-dark footer {
+  color: #a994bd;
+}
