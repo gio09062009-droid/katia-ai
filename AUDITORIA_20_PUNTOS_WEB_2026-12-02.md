@@ -6,7 +6,7 @@
 | # | Punto | Estado | Hallazgo |
 |---:|---|---|---|
 | 1 | Aviso legal | Pendiente | Falta definir responsable adulto/entidad y contacto. No publicar datos personales del creador menor. |
-| 2 | Política de privacidad | En revisión | Borrador ampliado con hallazgos reales de Workers y D1. Falta definir conservación, eliminación y revisar con persona adulta. |
+| 2 | Política de privacidad | En revisión, no publicar | Borrador con hallazgos reales y aviso de visitantes v2 más transparente en la rama. El Worker activo aún exige v1; hace falta actualización compatible y pruebas aisladas. Siguen pendientes responsable adulto, conservación, eliminación y revisión legal. |
 | 3 | HTTPS | Correcto en código | La web usa URL HTTPS y los CDN externos observados también usan HTTPS. No se hizo una prueba TLS exhaustiva. |
 | 4 | Aviso de cookies | Condicional | No se encontró uso directo de `document.cookie` en el HTML revisado. No afirmar que ningún proveedor usa cookies/logs sin revisar sus condiciones. |
 | 5 | Meta title/description | Preparado en rama | Se añadió meta description, canonical, Open Graph y Twitter metadata; el título sigue siendo Katia AI. |
@@ -167,3 +167,7 @@ La revisión detallada está en AUDITORIA_WORKERS_KATIA_2026-12-02.md. Las propu
 - El contenedor de conversación se marcó como role="log", aria-live="polite" y aria-relevant="additions".
 - El estado de Katia y los estados de carga/resultado de Office Studio se marcaron como regiones de estado educadas (polite).
 - La comprobación estática confirma que los controles del formulario tienen nombre accesible; quedan pruebas manuales con TalkBack para comprobar la calidad y frecuencia de los anuncios.
+
+
+### Consentimiento de visitantes versión 2
+El frontend de la rama ahora informa sobre nombre, identificadores aleatorios, datos técnicos disponibles, heartbeat aproximado de 25 segundos, Cloudflare Workers/D1 y diferencia el registro de visitas del contenido enviado al chat/documentos. El Worker activo todavía exige la versión v1. Se documentó un plan compatible de transición v1/v2 en proposals/katia-visitor/CONSENT_VERSION_2.md. No desplegar el frontend v2 hasta actualizar primero el Worker en un entorno de prueba.
