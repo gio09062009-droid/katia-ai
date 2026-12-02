@@ -215,3 +215,20 @@ No se modificó el Worker activo. El nuevo consentimiento no está listo para pr
 - La compatibilidad de la sentencia debe confirmarse en D1 aislada. Una consulta de introspección SQLite no permitida por D1 fue rechazada sin modificar datos.
 
 **Estado:** revisión de solo lectura y propuesta estática. Integración D1 pendiente por falta de entorno aislado.
+
+
+## Revisión adicional de orden de lectura y rate limiting en katia-braine (2026-12-02)
+
+Se volvió a inspeccionar el módulo principal del Worker desplegado y se verificó el orden real de las rutas:
+
+- `readJson` convierte Content-Length a número, después ejecuta `request.text()` y solo entonces mide el tamaño codificado en bytes. Si Content-Length falta o no refleja el cuerpo real, el límite lógico se aplica después de consumirlo.
+- `POST /` lee y parsea el cuerpo antes de llamar al limitador `katia-chat`.
+- `POST /tutor` lee/valida el cuerpo y la operación antes de llamar al limitador `katia-tutor`.
+- `POST /malvada/auth` sí limita antes de leer el JSON; ese orden debe conservarse.
+- La función `checkRateLimit` usa `CF-Connecting-IP || "unknown"`. Si falta la IP, las solicitudes comparten la misma clave. Si falta el binding o falla el limitador, devuelve `configured:false, allowed:false`; chat/Tutor lo presentan como 429 en lugar de distinguir un fallo de infraestructura (503).
+- `/video/status` y `/video/text-to-video` requieren bindings/secretos. En la configuración observada las rutas responden 503 antes de operar. La generación de video lee y valida el cuerpo y Turnstile antes de aplicar su limitador; si se habilita en el futuro, el límite IP debe ir antes del parseo y de llamadas costosas.
+- Los resultados de Tavily limitan el título a 200 caracteres y el contenido a 2.000, pero la URL se pasa como cadena sin validación explícita de esquema HTTPS ni longitud.
+
+Se creó `proposals/katia-braine/STREAM_BODY_AND_RATE_LIMIT.md` con helpers y orden sugerido. La propuesta no está integrada. Requiere pruebas con cuerpos chunked, Content-Length falso/ausente, UTF-8 inválido, concurrencia, binding/IP ausentes, redes compartidas y regresión funcional.
+
+**Estado:** inspección estática del código desplegado y propuesta de corrección. No se modificó ni desplegó `katia-braine`; las rutas de video permanecen sin habilitar.
