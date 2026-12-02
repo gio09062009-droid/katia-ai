@@ -194,3 +194,12 @@ En chat y tutor se lee y parsea el JSON antes de consumir el rate limit. Las sol
 - No se desplegó el módulo ni se cambió el Worker activo.
 
 **Conclusión provisional:** Katia Brain cuenta con rate limiting para sus rutas principales y timeouts de proveedores. Las prioridades son limitar el stream real antes de parsear, adelantar el rate limit y revisar la retención de logs. Para validar todo se necesita primero un entorno D1/Worker aislado con bindings de prueba.
+
+
+## Cambio de consentimiento de visitantes: versión 2 (bloqueo de despliegue)
+
+El frontend en la rama de auditoría ahora envía visitor-privacy-2 y muestra un aviso más completo sobre los identificadores, los datos técnicos, el heartbeat aproximado de 25 segundos, Cloudflare Workers/D1 y el tratamiento separado del contenido de chat/documentos.
+
+El Worker desplegado katia-visitor todavía valida exactamente visitor-privacy-1 y persiste ese literal fijo. Por tanto, publicar solo el frontend nuevo provocaría que el evento entry sea rechazado. La transición propuesta acepta temporalmente v1 y v2, almacena la versión recibida y permite desplegar Worker primero y frontend después. El detalle está en proposals/katia-visitor/CONSENT_VERSION_2.md.
+
+No se modificó el Worker activo. El nuevo consentimiento no está listo para producción hasta probar la transición en un Worker y D1 aislados y completar la política, retención, borrado y responsable adulto.
