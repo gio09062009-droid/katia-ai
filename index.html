@@ -2062,7 +2062,15 @@ function limpiarDocumento(){
 
 /* Generadores Office Studio: implementación autónoma y sin dependencias del Worker. */
 function officeLineas(texto){return String(texto||"").replace(/\r/g,"").split("\n");}
-function officeNombreHoja(nombre){return String(nombre||"Hoja").replace(/[\\/?*\[\]:]/g," ").trim().slice(0,31)||"Hoja";}
+function officeNombreHoja(nombre,usados){
+ const base=String(nombre||"Hoja").replace(/[\\/?*\[\]:]/g," ").trim().slice(0,31)||"Hoja";
+ if(!usados)return base;
+ let candidato=base,contador=2;
+ while(usados.has(candidato.toLowerCase())){
+  const sufijo=" "+contador++;candidato=base.slice(0,31-sufijo.length)+sufijo;
+ }
+ usados.add(candidato.toLowerCase());return candidato;
+}
 function officeFilasTabla(texto){
  const lineas=officeLineas(texto);const hojas=[];let nombre="Datos",filas=[];
  const guardar=()=>{if(filas.length){hojas.push({nombre:officeNombreHoja(nombre),filas});filas=[];}};
@@ -2089,11 +2097,11 @@ async function generarWord(texto,nombre){
 }
 function generarExcel(texto,nombre){
  if(!window.XLSX)throw new Error("Biblioteca Excel no disponible.");
- const wb=XLSX.utils.book_new();
- officeFilasTabla(texto).forEach((hoja,i)=>{
+ const wb=XLSX.utils.book_new();const nombresUsados=new Set();
+ officeFilasTabla(texto).forEach(hoja=>{
   const ws=XLSX.utils.aoa_to_sheet(hoja.filas);
   ws["!cols"]=Array.from({length:Math.min(hoja.filas.reduce((n,r)=>Math.max(n,r.length),0),12)},(_,col)=>({wch:Math.min(42,Math.max(12,...hoja.filas.slice(0,40).map(r=>String(r[col]||"").length+2)))}));
-  XLSX.utils.book_append_sheet(wb,ws,hoja.nombre+(i?" "+(i+1):""));
+  XLSX.utils.book_append_sheet(wb,ws,officeNombreHoja(hoja.nombre,nombresUsados));
  });
  XLSX.writeFile(wb,nombre+".xlsx");
 }
@@ -2114,14 +2122,16 @@ async function generarPowerPoint(texto,nombre){
 function generarPDF(texto,nombre){
  if(!window.jspdf||!window.jspdf.jsPDF)throw new Error("Biblioteca PDF no disponible.");
  const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});const margin=18;const width=210-margin*2;let y=20;
- pdf.setFont("helvetica","normal");pdf.setFontSize(11);
  officeLineas(texto).forEach(linea=>{
   const limpio=linea.trim();if(!limpio){y+=4;return;}
   const esTitulo=/^#{1,2}\s/.test(limpio);const valor=limpio.replace(/^#{1,2}\s*/,"").replace(/^[-*]\s*/,"");
   pdf.setFont("helvetica",esTitulo?"bold":"normal");pdf.setFontSize(esTitulo?15:11);
   const partes=pdf.splitTextToSize(valor,width);const alto=esTitulo?7:5.5;
-  if(y+partes.length*alto>278){pdf.addPage();y=20;}
-  pdf.text(partes,margin,y);y+=partes.length*alto+2;
+  partes.forEach(parte=>{
+   if(y+alto>278){pdf.addPage();y=20;}
+   pdf.text(parte,margin,y);y+=alto;
+  });
+  y+=2;
  });
  pdf.save(nombre+".pdf");
 }
