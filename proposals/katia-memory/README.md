@@ -49,4 +49,4 @@ Añadir un handler scheduled que llame a purgeOldRateLimitRows(env[DB]); configu
 - El esquema real de session_creation_limits fue leído en modo consulta: ip_hash TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, CHECK(length(ip_hash)=64).
 - No se aplicaron consultas de escritura, migraciones, cambios de secretos, despliegues ni cambios de configuración en Cloudflare.
 
-**Importante:** la prueba local de SQLite no sustituye una prueba de integración con D1 en un entorno aislado. Confirmar compatibilidad del método .all() con RETURNING en D1 antes de integrar.
+**Importante:** la prueba local de SQLite no sustituye una prueba de integración con D1 en un entorno aislado. La documentación oficial de D1 confirma el patrón RETURNING con .first(); aun así, falta una prueba de integración en una base D1 aislada antes de integrar.
