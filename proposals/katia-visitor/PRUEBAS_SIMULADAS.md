@@ -1,38 +1,44 @@
-# Resultados de pruebas simuladas — katia-visitor
+# Plan de pruebas — propuesta katia-visitor
 
-Fecha: 2026-12-02
-Versión probada: propuesta de `worker.js` en esta rama.
-Entorno: ejecución aislada del handler con mocks de Response, URL, TextEncoder/TextDecoder, Web Crypto y D1. No se llamó al Worker desplegado ni a la base D1 real.
+Fecha de revisión: 2026-12-02  
+Versión: propuesta HMAC + UPSERT `RETURNING` en esta rama.  
+Entorno: pendiente de ejecución con el código revisado y una D1 aislada de staging.
 
-## Resultados
+## Matriz de pruebas requerida
 
-| Caso | Resultado esperado | Resultado observado |
-|---|---:|---:|
-| Registro `entry` válido | 200 | 200 |
-| `heartbeat` válido | 200 | 200 |
-| `exit` válido | 200 | 200 |
-| Consentimiento rechazado | 400 | 400 |
-| UUID inválido | 400 | 400 |
-| Ruta desconocida | 404 | 404 |
-| D1 no configurada | 503 | 503 |
-| Cuerpo superior a 8 KiB | 413 | 413 |
-| Origen externo | 403 | 403 |
-| Preflight OPTIONS | 204 | 204 |
-| Método GET | 405 | 405 |
-| Solicitud número 121 en la misma ventana | 429 | 429 |
+| Caso | Resultado esperado |
+|---|---|
+| Registro `entry` válido, Secret configurado y migración aplicada | 200 |
+| `heartbeat` válido | 200 |
+| `exit` válido | 200 |
+| Consentimiento rechazado | 400 |
+| UUID inválido | 400 |
+| Ruta desconocida | 404 |
+| D1 no configurada | 503 |
+| Secret ausente o menor a 32 caracteres | 503; no insertar visita |
+| Cuerpo superior a 8 KiB | 413 |
+| JSON malformado, vacío o array | 400 |
+| Origen externo | 403 |
+| Preflight OPTIONS | 204 |
+| Método GET | 405 |
+| Solicitud 121 en la misma ventana (si las primeras 120 se aceptaron) | 429 |
+| Ventana expirada | contador vuelve a 1 |
+| Misma IP y mismo Secret | mismo HMAC |
+| Misma IP y Secret diferente | HMAC diferente |
+| D1 sin tabla `visitor_rate_limits` | 500 controlado; no guardar evento |
+| Muchas personas desde IP compartida | observar falsos positivos y ajustar umbral |
+| POST sin Origin | endpoint sigue siendo invocable; CORS no equivale a autenticación |
 
-También se comprobó que el código puede compilarse como módulo después de adaptar `export default` al cargador de pruebas. No se registraron errores internos en los casos simulados.
+## Comprobaciones de privacidad
+- Confirmar que no se guarda la IP en claro.
+- Confirmar que no se guarda un SHA-256 simple de la IP.
+- Confirmar que el Secret nunca aparece en respuestas ni logs.
+- Confirmar que el HMAC no se registra fuera de la tabla de limitación.
+- Confirmar que la limpieza de filas antiguas ocurre y que no se presenta como una política de retención de visitantes.
 
-## Qué no demuestran estas pruebas
-
-- La migración y el UPSERT del limitador se ejecutaron además en una base SQLite local temporal: ambos pasaron. Esto no sustituye la prueba contra D1 real.
-- No prueban latencia, concurrencia, límites de cuenta ni comportamiento real de Cloudflare.
-- No sustituyen pruebas de integración desde el frontend real.
-- El límite de 120/minuto se aplica por IP hasheada y puede afectar a grupos grandes detrás de una misma red; se debe observar en staging.
-- La limpieza de hashes expirados es oportunista al registrar nuevas entradas; no garantiza purga a una hora exacta.
-
-## Estado
-
-**Pruebas unitarias simuladas: aprobadas.**
-**Staging con D1 aislada: pendiente.**
-**Producción: sin cambios.**
+## Estado de validación
+- Revisión estática del código: realizada.
+- Ejecución local de la versión actualizada: pendiente.
+- Prueba de migración y UPSERT contra SQLite/D1 de staging: pendiente.
+- Prueba desde frontend real en staging: pendiente.
+- Producción: sin cambios.
