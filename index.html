@@ -1645,7 +1645,7 @@ function limpiarChat(){
 function abrirMemoria(){
  document.getElementById("panelContent").innerHTML=`
  <p>🧠 Recuerdos guardados de Katia.</p>
- <textarea id="memoryInput" placeholder="Escribí algo que Katia debería recordar..."></textarea>
+ <textarea id="memoryInput" aria-label="Nuevo recuerdo para Katia" placeholder="Escribí algo que Katia debería recordar..."></textarea>
  <button class="action" onclick="guardarMemoria()">Guardar recuerdo</button>
  <div id="memoryList"></div>`;
  mostrarMemorias();
@@ -1692,7 +1692,7 @@ function mostrarMemorias(){
 function abrirDiario(){
  document.getElementById("panelContent").innerHTML=`
  <p>📖 Tu diario personal.</p>
- <textarea id="diaryInput" placeholder="Escribí una nueva entrada..."></textarea>
+ <textarea id="diaryInput" aria-label="Nueva entrada del diario" placeholder="Escribí una nueva entrada..."></textarea>
  <button class="action" onclick="guardarDiario()">Guardar entrada</button>
  <div id="diaryList"></div>`;
  mostrarDiario();
@@ -1727,7 +1727,7 @@ function mostrarDiario(){
 function abrirGustos(){
  document.getElementById("panelContent").innerHTML=`
  <p>✨ Cosas que te gustan.</p>
- <textarea id="likeInput" placeholder="Agregá algo que te guste..."></textarea>
+ <textarea id="likeInput" aria-label="Agregar un gusto" placeholder="Agregá algo que te guste..."></textarea>
  <button class="action" onclick="guardarGusto()">Guardar gusto</button>
  <div id="likesList"></div>`;
  mostrarGustos();
@@ -1845,7 +1845,8 @@ function mostrarSelectorVoces(){
   return `<option value="${uri.replace(/"/g,'&quot;')}"${seleccionada}>${v.name||"(sin nombre)"} · ${v.lang||""}</option>`;
  }).join("");
  contenedor.innerHTML = `
-  <select id="voiceSelect">
+  <label for="voiceSelect">Voz del navegador</label>
+  <select id="voiceSelect" aria-label="Seleccionar voz del navegador">
    <option value="">Automática (recomendada)</option>
    ${opciones}
   </select>
