@@ -2454,6 +2454,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    $("visitorGate").hidden=true;
    $("visitorGate").style.display="none";
    document.querySelector(".app")?.classList.add("visitor-ready");
+  document.getElementById("main-content")?.focus();
   }catch(e){
    error.textContent="No se pudo registrar la visita. Revisá tu conexión e intentá otra vez.";
    button.disabled=false;button.textContent="Reintentar";
