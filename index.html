@@ -2060,11 +2060,71 @@ function limpiarDocumento(){
  actualizarDescripcionModo();estadoOffice("fileStatus","Todavía no seleccionaste ningún archivo.");estadoOffice("documentStatus","Documento eliminado.");
 }
 
-/* Generadores de archivos (se mantienen igual) */
-async function generarWord(texto,nombre){/* ... mismo código de la versión anterior ... */}
-function generarExcel(texto,nombre){/* ... mismo código ... */}
-async function generarPowerPoint(texto,nombre){/* ... mismo código ... */}
-function generarPDF(texto,nombre){/* ... mismo código ... */}
+/* Generadores Office Studio: implementación autónoma y sin dependencias del Worker. */
+function officeLineas(texto){return String(texto||"").replace(/\r/g,"").split("\n");}
+function officeNombreHoja(nombre){return String(nombre||"Hoja").replace(/[\\/?*\[\]:]/g," ").trim().slice(0,31)||"Hoja";}
+function officeFilasTabla(texto){
+ const lineas=officeLineas(texto);const hojas=[];let nombre="Datos",filas=[];
+ const guardar=()=>{if(filas.length){hojas.push({nombre:officeNombreHoja(nombre),filas});filas=[];}};
+ for(const linea of lineas){
+  const m=linea.match(/^###\s*HOJA:\s*(.+)$/i);
+  if(m){guardar();nombre=m[1];continue;}
+  if(!linea.trim())continue;
+  filas.push(linea.split("\t").map(x=>x.trim()));
+ }
+ guardar();return hojas.length?hojas:[{nombre:"Datos",filas:[["Contenido"],[String(texto||"")]]}];
+}
+async function generarWord(texto,nombre){
+ if(!window.docx)throw new Error("Biblioteca Word no disponible.");
+ const {Document,Paragraph,TextRun,Packer,HeadingLevel}=window.docx;
+ const children=officeLineas(texto).map(linea=>{
+  const t=linea.trim();
+  if(!t)return new Paragraph({children:[]});
+  if(/^#{1,2}\s/.test(t))return new Paragraph({text:t.replace(/^#{1,2}\s*/,""),heading:HeadingLevel.HEADING_1});
+  if(/^[-*]\s/.test(t))return new Paragraph({text:t.replace(/^[-*]\s*/,""),bullet:{indent:360}});
+  return new Paragraph({children:[new TextRun(t)]});
+ });
+ const doc=new Document({sections:[{properties:{},children}]});
+ const blob=await Packer.toBlob(doc);descargarBlob(blob,nombre+".docx");
+}
+function generarExcel(texto,nombre){
+ if(!window.XLSX)throw new Error("Biblioteca Excel no disponible.");
+ const wb=XLSX.utils.book_new();
+ officeFilasTabla(texto).forEach((hoja,i)=>{
+  const ws=XLSX.utils.aoa_to_sheet(hoja.filas);
+  ws["!cols"]=Array.from({length:Math.min(hoja.filas.reduce((n,r)=>Math.max(n,r.length),0),12)},(_,col)=>({wch:Math.min(42,Math.max(12,...hoja.filas.slice(0,40).map(r=>String(r[col]||"").length+2)))}));
+  XLSX.utils.book_append_sheet(wb,ws,hoja.nombre+(i?" "+(i+1):""));
+ });
+ XLSX.writeFile(wb,nombre+".xlsx");
+}
+async function generarPowerPoint(texto,nombre){
+ if(!window.PptxGenJS)throw new Error("Biblioteca PowerPoint no disponible.");
+ const pptx=new PptxGenJS();pptx.layout="LAYOUT_WIDE";pptx.author="Katia";pptx.subject="Presentación creada con Katia";
+ const bloques=String(texto||"").split(/(?=^##\s)/m).filter(x=>x.trim());
+ const slides=bloques.length?bloques:[String(texto||"")];
+ slides.forEach((bloque,i)=>{
+  const slide=pptx.addSlide();const lineas=officeLineas(bloque);
+  const titulo=(lineas.find(x=>x.trim())||"Diapositiva "+(i+1)).replace(/^##\s*/,"").trim();
+  slide.addText(titulo,{x:0.6,y:0.45,w:12.1,h:0.8,fontFace:"Aptos Display",fontSize:26,bold:true,color:"6D28D9",breakLine:false});
+  const cuerpo=lineas.slice(lineas.indexOf(lineas.find(x=>x.trim()))+1).filter(x=>x.trim()).map(x=>({text:x.replace(/^[-*]\s*/,""),options:{bullet:/^[-*]\s/.test(x),breakLine:true}}));
+  if(cuerpo.length)slide.addText(cuerpo,{x:0.9,y:1.55,w:11.5,h:5.1,fontFace:"Aptos",fontSize:18,color:"252238",paraSpaceAfterPt:12,fit:"shrink"});
+ });
+ await pptx.writeFile({fileName:nombre+".pptx"});
+}
+function generarPDF(texto,nombre){
+ if(!window.jspdf||!window.jspdf.jsPDF)throw new Error("Biblioteca PDF no disponible.");
+ const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});const margin=18;const width=210-margin*2;let y=20;
+ pdf.setFont("helvetica","normal");pdf.setFontSize(11);
+ officeLineas(texto).forEach(linea=>{
+  const limpio=linea.trim();if(!limpio){y+=4;return;}
+  const esTitulo=/^#{1,2}\s/.test(limpio);const valor=limpio.replace(/^#{1,2}\s*/,"").replace(/^[-*]\s*/,"");
+  pdf.setFont("helvetica",esTitulo?"bold":"normal");pdf.setFontSize(esTitulo?15:11);
+  const partes=pdf.splitTextToSize(valor,width);const alto=esTitulo?7:5.5;
+  if(y+partes.length*alto>278){pdf.addPage();y=20;}
+  pdf.text(partes,margin,y);y+=partes.length*alto+2;
+ });
+ pdf.save(nombre+".pdf");
+}
 
 async function crearArchivo(tipo,texto,nombre){
  nombre=nombreSeguro(nombre);
