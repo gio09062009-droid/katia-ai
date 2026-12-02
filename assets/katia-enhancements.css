@@ -87,3 +87,22 @@ body.katia-dark .katia-sidebar-toggle{background:#21152f;color:#f3eaff;border-co
  body.katia-writing .quick-actions{display:none}
  body.katia-writing .chat-panel{margin-top:112px}
 }
+
+/* Accesibilidad: indicador de foco visible para navegación por teclado. */
+:focus-visible {
+  outline: 3px solid #f0abfc !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 2px #2e1644 !important;
+}
+
+/* Respeta la preferencia del sistema para reducir movimiento. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
