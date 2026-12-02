@@ -390,3 +390,22 @@ Se inspeccionaron los estilos de `index.html` y `assets/katia-enhancements.css` 
 **Límites:** son mediciones estáticas de pares representativos, no una certificación WCAG completa. Queda pendiente revisar degradados, transparencias, hover, disabled, focus, errores, controles externos de LivLiv y la experiencia visual en Chrome/TalkBack Android.
 
 **Resultado:** mejoras de contraste aplicadas y documentadas en la rama de auditoría. Producción (`main`) permanece intacta.
+
+
+## Punto 14/20: diseño adaptable para móviles y tablets (2026-12-02)
+
+Se revisaron los breakpoints y la estructura HTML/CSS. La página ya tenía una disposición de una columna hasta 760 px, avatar reducido, panel de chat más bajo y Office Studio en una columna; también incluía un ajuste para el modo de escritura. Sin embargo, el diseño no reforzaba el espacio para las zonas seguras del teléfono, los objetivos táctiles de la navegación inferior ni los anchos intermedios de tablet.
+
+**Ajustes aplicados en la rama de auditoría (assets/katia-enhancements.css):**
+- Se amplió el punto de cambio de la cuadrícula principal a 900 px para evitar dos columnas demasiado estrechas en tablets y móviles grandes.
+- En móviles, la cabecera puede distribuirse en dos filas y los controles de memoria/configuración conservan un área táctil mínima de 44 × 44 px.
+- La navegación inferior gana altura táctil (48 px), mantiene sus seis secciones y respeta el espacio inferior reservado por la zona segura del dispositivo.
+- Se añadieron márgenes laterales y espacio inferior que consideran safe-area-inset para teléfonos con bordes/redondeados o barras del sistema.
+- Se evitó que los campos de búsqueda fuercen el ancho de la pantalla; las tarjetas de Skills pasan a una columna y los mensajes pueden usar hasta el 92 % del ancho.
+- Office Studio, sus encabezados y los paneles laterales se ajustan al ancho disponible; se añadieron reglas específicas para pantallas muy estrechas (hasta 380 px).
+
+**Elementos conservados:** estructura y funciones HTML/JS, avatar y reproductor LivLiv, sincronización de voz, navegación y secciones, chat, Office Studio, Worker y almacenamiento. Los cambios se limitaron a CSS en la rama de auditoría.
+
+**Validación y límites:** se verificó estáticamente la presencia y el orden de las reglas responsive. No se ejecutó una prueba visual real en Chrome Android ni se midieron anchos físicos; quedan pendientes pruebas en 320, 360, 390, 412 y 768 px, orientación horizontal, teclado abierto, TalkBack y apertura de Office Studio. Por ello, este punto queda **implementado en CSS, pendiente de validación visual en dispositivo**; no se afirma compatibilidad perfecta en todos los móviles.
+
+**Resultado:** refuerzo responsive aplicado en la rama web-quality/phase-1-audit. Producción (main), Workers y bases de datos permanecen intactos.
