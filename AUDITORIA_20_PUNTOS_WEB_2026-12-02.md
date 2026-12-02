@@ -222,3 +222,19 @@ Se amplió la revisión estática de los Workers:
 ## Pasada adicional de DOM/XSS (2026-12-02)
 
 Se corrigió en la rama de auditoría la construcción de tarjetas de Katia Skills/Store y opciones de voz: los datos remotos y metadatos del navegador ahora se insertan mediante APIs DOM seguras (`textContent`, `createElement`, `addEventListener`) en lugar de concatenarse dentro de HTML y manejadores inline. Los scripts ejecutables inline pasaron comprobación sintáctica estática. Las pruebas con payloads y la regresión real en Android quedan pendientes de preview. Producción y Workers no fueron modificados.
+
+
+## Pasada adicional: dependencias, CDN y resiliencia (2026-12-02)
+
+- Office Studio fija las versiones de siete bibliotecas, pero las carga dinámicamente sin SRI.
+- LivLiv importa @livliv-dev/player@0.6.1 desde jsDelivr sin SRI y descarga el modelo desde la rama mutable main.
+- Los scripts del motor Piper llegan desde GitHub Pages sin una versión/commit inmutable; el modelo ONNX sí referencia 375a0fe. La interfaz informa de una descarga inicial aproximada de 114 MB.
+- No se encontró CSP declarada. Antes de añadirla hay que migrar los manejadores inline y probar compatibilidad.
+- El supuesto avatar clásico de respaldo permanece oculto cuando falla LivLiv; queda pendiente decidir el comportamiento visual alternativo.
+- Los innerHTML restantes inspeccionados en mejoras y Centro de Energía usan plantillas estáticas; no se observó interpolación de datos externos en esos puntos.
+- No se detectaron enlaces target=_blank en el HTML revisado.
+
+**Estado:** inspección estática solamente. Sin pruebas CDN/SRI, navegador Android, ni staging.
+
+### Estado de rama actualizado
+La comparación más reciente con main informa 101 commits por delante, 0 por detrás y 30 archivos modificados o añadidos. No se integró ni desplegó esta rama; el sitio principal, Workers y bases de datos permanecen fuera del alcance.
