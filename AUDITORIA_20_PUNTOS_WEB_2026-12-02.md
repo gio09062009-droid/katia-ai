@@ -191,3 +191,29 @@ Se escanearon index.html y los cinco scripts locales cargados por la página. No
 
 ### Aviso legal
 Se añadió AVISO_LEGAL_BORRADOR.md como plantilla interna. No es una página pública ni asesoramiento legal. No se puede cerrar el punto hasta que una persona adulta responsable o entidad acepte operar el servicio, defina un canal de contacto y revise el contenido conforme a la normativa aplicable.
+
+
+## Cierre de la pasada técnica 2 — 2026-12-02
+
+### Punto 17: protección contra abuso
+Se amplió la revisión estática de los Workers:
+- `katia-memory`: propuesta HMAC dedicada + UPSERT/RETURNING y purga de claves antiguas en `proposals/katia-memory/`.
+- `katia-braine`: helper de lectura JSON acotada por stream y propuesta para mover rate limit antes del parseo en `proposals/katia-braine/`.
+- En Brain se confirmó que chat y Tutor parsean antes del rate limit; el limitador también usa la clave compartida `unknown` si no llega CF-Connecting-IP y no distingue fallo del servicio de límite alcanzado.
+- Las pruebas locales de sintaxis/lógica no sustituyen staging Cloudflare. No existe actualmente una D1/Worker aislada funcional para probar los cambios.
+
+### Estado de la rama
+- `web-quality/phase-1-audit` está 95 commits por delante de `main` y 0 por detrás al momento de esta comprobación.
+- La comparación muestra 30 archivos modificados o añadidos respecto a `main`.
+- Ningún cambio de esta rama se ha integrado ni desplegado en la web principal.
+- Los Workers activos y sus bases de datos permanecen sin cambios por esta auditoría.
+
+### Qué falta para cerrar los 20 puntos con evidencia real
+1. Prueba manual en Android: TalkBack, teclado, orientación horizontal, zoom y anchos 320–768 px.
+2. Lighthouse/PageSpeed real sobre una versión de preview, no sobre la rama local sin publicar.
+3. Pruebas de descarga/apertura DOCX/XLSX/PPTX/PDF en Chrome Android.
+4. Preview desplegable de la rama para validar SEO, 404, enlaces y recursos con respuestas HTTP reales.
+5. Staging aislado de Workers/D1 para validar los cambios de seguridad y la transición de consentimiento v1/v2.
+6. Revisión adulta/legal de los borradores antes de publicar avisos.
+
+**Conclusión:** la rama contiene mejoras y propuestas preparadas, pero no debe fusionarse todavía como una versión final. Las comprobaciones pendientes dependen de un navegador Android real, un preview y un entorno backend aislado.
