@@ -10,7 +10,7 @@
 | 3 | HTTPS | Correcto en código | La web usa URL HTTPS y los CDN externos observados también usan HTTPS. No se hizo una prueba TLS exhaustiva. |
 | 4 | Aviso de cookies | No se justifica banner por el código propio revisado; verificación externa pendiente | No se encontró `document.cookie` en `index.html` ni en los cinco scripts locales revisados. La persistencia detectada usa `localStorage`, que no es una cookie. El consentimiento del registro de visitantes es un aviso de privacidad distinto. Falta comprobar cookies de terceros/servicios en navegador real y revisar sus condiciones antes de cerrar el punto. |
 | 5 | Meta title/description | Preparado en rama | Se añadió meta description, canonical, Open Graph y Twitter metadata; el título sigue siendo Katia AI. |
-| 6 | Schema | Preparado en rama | Se añadió JSON-LD `SoftwareApplication` mínimo; JSON validado y sin precios ni reseñas inventadas. |
+| 6 | Schema | JSON-LD válido; rich result de app de Google no habilitado | El bloque `SoftwareApplication` parsea como JSON y describe nombre, URL, descripción y plataforma. No incluye `offers.price` ni una reseña/calificación real, requeridas para el rich result de Software App de Google; `ProductivityApplication` tampoco está entre las categorías admitidas por esa función. No inventar precio ni opiniones para forzar elegibilidad. |
 | 7 | Sitemap/robots.txt | Preparado en rama | Se añadieron `sitemap.xml` y `robots.txt` para la URL pública de Katia AI. |
 | 8 | Google Business Profile | No aplica | Katia es una aplicación web, no una sede o negocio local que necesite ficha física. |
 | 9 | Favicon | Preparado en rama | Se añadió `assets/favicon.svg` y se enlazó desde la página principal y la 404. |
@@ -301,3 +301,11 @@ Fuente oficial: https://docs.github.com/en/pages/getting-started-with-github-pag
 La inspección estática confirma que el código propio revisado no accede a `document.cookie` ni incorpora las integraciones conocidas de analítica. Katia sí usa `localStorage` para preferencias, historial/sesión y un identificador persistente de visitante; ese mecanismo no es una cookie HTTP. El consentimiento del registro de visitas explica la recopilación de datos de visita, pero no debe presentarse como si fuera un banner de cookies.
 
 **Decisión técnica provisional:** no añadir un banner de cookies solo por usar `localStorage`; sería una interfaz engañosa o innecesaria si no existen cookies no esenciales. El punto queda pendiente de cierre hasta comprobar en un navegador real las cookies y almacenamiento de terceros que pudieran establecer el alojamiento, CDN, LivLiv u otros servicios cargados. Si esa comprobación detecta cookies no esenciales, se deberá identificar su finalidad y obtener el consentimiento que corresponda antes de activarlas, con revisión legal adulta/local. No se modificó el sitio ni se desplegó nada.
+
+
+### Punto 6/20: validación de datos estructurados
+Se extrajo el único bloque `script[type="application/ld+json"]` de `index.html` en `web-quality/phase-1-audit` y se validó mediante parseo JSON: **válido**. Declara `@context: https://schema.org`, `@type: SoftwareApplication`, nombre Katia AI, categoría ProductivityApplication, sistema Web, URL pública y descripción.
+
+La sintaxis JSON-LD correcta no implica automáticamente elegibilidad para resultados enriquecidos. La documentación vigente de Google para Software App exige `name`, `offers.price` y una reseña o calificación (`review` o `aggregateRating`); la lista de categorías recomendadas/admitidas para ese resultado no incluye `ProductivityApplication`. No añadimos un precio de cero ni puntuaciones porque no están confirmados y no hay reseñas verificadas. Por tanto, el Schema actual sirve como descripción estructurada básica, pero **no es elegible actualmente para el rich result de Software App de Google**. La validación online del Rich Results Test y la inspección de URL quedan pendientes hasta que los cambios estén desplegados.
+
+Fuente oficial: https://developers.google.com/search/docs/appearance/structured-data/software-app
