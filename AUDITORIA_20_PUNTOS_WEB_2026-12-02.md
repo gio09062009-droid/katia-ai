@@ -331,3 +331,14 @@ Se revisó `assets/favicon.svg` y las referencias en `index.html` y `404.html` d
 - El favicon está basado en la identidad visual violeta de Katia.
 
 **Resultado:** correcto en revisión estática; no hace falta modificarlo. Pendiente comprobar visualmente el icono en pestañas de Chrome/Android y otros navegadores tras publicar la rama. La caché del favicon puede hacer que un navegador siga mostrando una versión anterior durante un tiempo.
+
+
+## Punto 10/20: texto alternativo de imágenes (2026-12-02)
+
+Se inspeccionaron los elementos `<img>` estáticos de `index.html` en la rama `web-quality/phase-1-audit` (2 apariciones):
+- Imagen del logotipo en la cabecera: comparte espacio con el encabezado textual “KATIA AI”, por lo que la imagen repite información ya disponible. Se cambió a `alt=""` para tratarla como decorativa y evitar una lectura redundante.
+- Avatar principal: se amplió el texto alternativo a “Katia, avatar de la asistente virtual de inteligencia artificial”, que identifica de forma concisa el propósito de la imagen.
+
+No se cambiaron imágenes, diseño, animaciones ni el reproductor LivLiv. La revisión estática de los dos elementos `<img>` no sustituye una prueba con TalkBack/lector de pantalla; queda pendiente comprobar el orden y la pronunciación en Android y verificar los elementos visuales generados por reproductores externos durante la ejecución.
+
+**Resultado:** corrección pequeña aplicada en la rama de auditoría; revisión estática favorable para las dos imágenes HTML encontradas. Producción, Workers y bases de datos no se modificaron.
