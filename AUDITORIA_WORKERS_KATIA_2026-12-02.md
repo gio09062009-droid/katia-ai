@@ -145,3 +145,52 @@ Limitaciones y pruebas pendientes:
 - Mantener la ejecución de Skills deshabilitada hasta que exista un sandbox aislado y una revisión de permisos por acción.
 
 **Evaluación provisional:** los controles estáticos del Worker de Skills son sólidos para un catálogo declarativo sin ejecución de código. No equivalen a una auditoría dinámica ni justifican activar ejecución automática. No se modificó el Worker ni se ejecutaron acciones sobre el catálogo.
+
+
+## Revisión estática de Katia Brain (Worker desplegado, 2026-12-02)
+
+### Configuración confirmada
+- El Worker activo usa compatibilidad 2026-11-09.
+- CHAT_RATE_LIMITER está configurado a 30 solicitudes por 60 segundos.
+- El limitador se aplica a chat, tutor y autenticación de Katia Malvada, con buckets separados.
+- Observabilidad tiene logs habilitados, persistencia activa, invocation logs y muestreo 1.0; el redactado de query string está desactivado.
+- Se observaron bindings para Groq, Gemini, Venice, Tavily, Magic Hour y el servicio de Skills. Solo se inspeccionaron nombres y tipos; no se leyeron valores de secretos.
+
+### Controles positivos
+- CORS rechaza Origin no permitido; solicitudes sin Origin se aceptan sin cabecera Access-Control-Allow-Origin. Esto no constituye autenticación.
+- Hay límite de cuerpo configurado de 300.000 bytes en chat y límites menores en rutas especializadas.
+- El limitador falla cerrado si el binding falta o falla.
+- Las llamadas externas tienen timeout.
+- Los errores HTTP de proveedores no devuelven al cliente el cuerpo bruto del proveedor.
+- En modo auto se intenta Groq y luego Gemini; si se selecciona explícitamente un proveedor, no se cambia silenciosamente a otro.
+- Las rutas de video verifican bindings y secretos requeridos; con la configuración actual, al faltar VIDEO_RATE_LIMITER, VIDEO_SESSION_SECRET y TURNSTILE_SECRET_KEY, el servicio responde 503 y permanece desactivado.
+
+### Hallazgo prioritario: el límite del cuerpo se aplica después de leerlo
+La función readJson comprueba Content-Length, luego ejecuta request.text() y solo después mide el tamaño en bytes. Si Content-Length falta o no es fiable, el Worker puede consumir el cuerpo completo antes de rechazarlo. El máximo lógico de 300 KB no limita por sí solo la memoria usada durante la lectura.
+
+**Recomendación:** lectura incremental mediante request.body.getReader(), acumulación limitada a maxBytes, cancelación del stream al exceder el límite y decodificación UTF-8 estricta antes de JSON.parse.
+
+### Hallazgo prioritario: rate limit después del parseo
+En chat y tutor se lee y parsea el JSON antes de consumir el rate limit. Las solicitudes inválidas repetidas pueden consumir recursos de lectura y parseo antes de ser limitadas.
+
+**Recomendación:** aplicar el limitador por IP/ruta después de validar método y ruta, pero antes de leer el cuerpo. En rutas con Turnstile, aplicar primero el límite IP y luego verificar el desafío.
+
+### Ajustes de privacidad y robustez
+- Si falta CF-Connecting-IP, checkRateLimit usa la clave compartida "unknown". Se recomienda fallar cerrado en vez de agrupar clientes en una misma clave.
+- Los logs se conservan y el query string no se redacta. Revisar la retención de observabilidad y evitar tokens/datos personales en URLs. /video/status recibe un identificador en query string; no se observó que sea un token de autorización.
+- Tavily está limitado a 5 resultados por búsqueda y usa search_depth basic; no se observó un presupuesto diario global ni una alarma de gasto. Añadir límites de gasto y alertas.
+- Las URLs de resultados Tavily no tienen en el saneador un límite de longitud ni una validación explícita de esquema HTTPS; conviene endurecerlo si se exponen como enlaces.
+
+### Estado del entorno de pruebas
+- katia-braine-security-lab y katia-security-lab-memory no tienen bindings configurados.
+- katia-security-lab-memory contiene un retorno 404 inmediato antes del código de rutas.
+- La cuenta muestra las bases D1 katia-db y katia-skills-registry. katia-memory usa katia-db; no se encontró una D1 aislada para pruebas.
+- No se ejecutaron escrituras ni pruebas contra katia-db y no se crearon bases, bindings o secretos.
+
+### Validación de la propuesta katia-memory
+- Se ejecutó localmente el SQL de UPSERT + RETURNING: intentos 1–10 permitidos, 11 y posteriores bloqueados (contador saturado en 11), y una ventana vencida reinicia en 1.
+- El módulo JavaScript propuesto pasó node --check y una prueba smoke de HMAC (clave de 64 caracteres hexadecimales y resultado esperado).
+- La documentación oficial de D1 recomienda operaciones atómicas con RETURNING y documenta el uso de first() para devolver una fila. Esto respalda el patrón, pero no sustituye la integración con D1 aislada.
+- No se desplegó el módulo ni se cambió el Worker activo.
+
+**Conclusión provisional:** Katia Brain cuenta con rate limiting para sus rutas principales y timeouts de proveedores. Las prioridades son limitar el stream real antes de parsear, adelantar el rate limit y revisar la retención de logs. Para validar todo se necesita primero un entorno D1/Worker aislado con bindings de prueba.
