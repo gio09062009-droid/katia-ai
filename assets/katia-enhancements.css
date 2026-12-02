@@ -106,3 +106,31 @@ body.katia-dark .katia-sidebar-toggle{background:#21152f;color:#f3eaff;border-co
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Enlace para saltar navegación y llegar directamente al contenido. */
+.skip-link {
+  position: absolute;
+  z-index: 10000;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-160%);
+  padding: 10px 14px;
+  border: 2px solid #f0abfc;
+  border-radius: 10px;
+  background: #2e1644;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Los diálogos abiertos deben conservar el foco visible al navegar con teclado. */
+[role="dialog"]:focus {
+  outline: none;
+}
