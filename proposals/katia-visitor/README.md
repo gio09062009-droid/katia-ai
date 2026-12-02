@@ -54,3 +54,8 @@ Estado: propuesta aislada, NO desplegada.
 - D1 recibe una escritura adicional por evento para el contador; medir impacto en staging.
 - La propuesta no incorpora eliminación de perfiles/visitas: eso requiere un flujo de verificación del titular y cambios coordinados con el frontend.
 - No se cambió el consentimiento ni se redactaron avisos legales.
+
+## Validación local adicional
+- HMAC-SHA-256: prueba aislada con Node aprobada (estabilidad con misma clave, separación con clave distinta y rechazo de clave corta).
+- UPSERT con `RETURNING`: prueba aislada con SQLite aprobada (incrementa el contador y reinicia ventana expirada).
+- El Worker completo, la migración y la integración con Cloudflare D1 siguen pendientes de staging.
