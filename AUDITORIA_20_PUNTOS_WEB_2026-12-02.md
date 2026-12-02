@@ -88,3 +88,27 @@ Se detectó en `main` que las cuatro funciones de exportación de Office Studio 
 En la rama de auditoría se implementaron funciones de generación para DOCX, XLSX, PPTX y PDF. Se reforzaron nombres únicos de hojas Excel y saltos de página PDF. La comprobación sintáctica de los dos bloques JavaScript inline terminó sin errores. Se contrastaron las APIs de navegador con documentación oficial de PptxGenJS, docx y SheetJS.
 
 **Pendiente antes de integrar:** las pruebas de ejecución real y apertura de los cuatro archivos en Chrome Android. La comprobación sintáctica no demuestra que las descargas ni los documentos resultantes funcionen correctamente en todos los dispositivos.
+
+## Correcciones adicionales — accesibilidad y rendimiento (2026-12-02)
+
+### Contraste WCAG AA
+Se ajustaron colores secundarios por superficie, evitando cambiar una variable global que también se usa sobre paneles oscuros:
+- Texto secundario lavanda `#6b587f` sobre `#f3eaff`: **5.42:1**.
+- Descripción de Skills `#665477` sobre blanco: **6.78:1**.
+- Texto secundario en panel oscuro `#b9a7cb` sobre `#130c20`: **8.58:1**.
+- Navegación `#c4b5fd` sobre `#130c20`: **10.33:1**.
+- Texto secundario sobre el fondo de mensajes `#6b587f` sobre `#fcf9ff`: **6.05:1**.
+
+Estos pares revisados superan 4.5:1 para texto normal. Es una corrección dirigida, no una certificación completa de accesibilidad: faltan estados hover/focus/disabled, todos los botones y campos, contenido dinámico y revisión con axe/lector de pantalla.
+
+### Carga diferida de bibliotecas Office Studio
+Se retiraron del `<head>` las siete etiquetas de scripts de PptxGenJS, Mammoth, XLSX, PDF.js, JSZip, jsPDF y docx. Ahora se cargan cuando el usuario abre Office Studio; los controles de lectura/creación quedan deshabilitados hasta que las bibliotecas estén disponibles. Si falla una descarga, se muestra un error y se permite reintentar cerrando y abriendo Office Studio.
+
+Comprobaciones estáticas:
+- [x] No quedan scripts externos de Office Studio en el `<head>`.
+- [x] El cargador dinámico contempla las siete bibliotecas y comprueba sus globales.
+- [x] Los dos bloques JavaScript inline se analizaron sin errores de sintaxis.
+- [ ] Falta medir el impacto real en Lighthouse/PageSpeed y en Android.
+- [ ] Falta probar carga correcta, reintento ante fallo de red, lectura y creación de DOCX/XLSX/PPTX/PDF en navegador real.
+
+La optimización reduce las descargas bloqueantes iniciales de esas bibliotecas; no se afirma todavía una mejora numérica de LCP/FCP sin medición. Todo sigue únicamente en `web-quality/phase-1-audit`.
