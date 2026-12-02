@@ -238,3 +238,43 @@ Se corrigió en la rama de auditoría la construcción de tarjetas de Katia Skil
 
 ### Estado de rama actualizado
 La comparación más reciente con main informa 103 commits por delante, 0 por detrás y 30 archivos modificados o añadidos. No se integró ni desplegó esta rama; el sitio principal, Workers y bases de datos permanecen fuera del alcance.
+
+
+
+## Pasada adicional: mapa de datos del frontend (2026-12-02)
+
+### Datos que quedan en el navegador
+
+La inspección estática de `index.html` confirma persistencia mediante `localStorage` de:
+- Historial de conversación (`katia_history_4`).
+- Memorias locales (`katia_memories_4`).
+- Diario (`katia_diary_4`).
+- Gustos/preferencias (`katia_likes_4`).
+- Nombre visible (`katia_user_name_4`).
+- Preferencia de proveedor y voz.
+- Token de sesión de memoria remota (`katia_memory_token_v1`).
+- Una clave identificada como `katia_gemini_key_4` (se debe verificar en qué flujos se utiliza y si todavía es necesaria).
+- Identificador persistente de visitante (`katia_visitor_id_v1`).
+
+El almacenamiento del navegador no tiene cifrado propio en esta implementación. Un script ejecutado en el mismo origen podría leer los valores disponibles. Esto no demuestra una vulnerabilidad explotable, pero hace especialmente importante limitar scripts de terceros y no guardar secretos duraderos en localStorage.
+
+### Datos que salen del dispositivo
+
+1. **Chat:** el frontend prepara los últimos 20 mensajes y un contexto que puede contener hasta 15 recuerdos, 15 gustos y 10 entradas recientes del diario. El contexto se limita a 30.000 caracteres antes de enviarse al Worker Brain. El Worker selecciona el proveedor de IA según la preferencia del usuario; verificar retención y tratamiento con la configuración/cuenta real de cada proveedor.
+2. **Memoria remota:** se crea una sesión en `katia-memory`, se conserva el token en localStorage y se sincronizan recuerdos mediante GET/POST/DELETE. La migración inicial puede enviar recuerdos locales previos al backend.
+3. **Office Studio:** el contenido extraído de documentos puede enviarse al Worker para análisis/modificación; el frontend limita el campo documentText a 50.000 caracteres. El usuario debe recibir un aviso claro antes de enviar documentos.
+4. **Registro de visitantes:** el endpoint `katia-visitor` recibe nombre visible, identificadores de visitante/visita, versión del consentimiento y datos técnicos disponibles (modelo de dispositivo, sistema operativo y navegador). Envía heartbeat aproximadamente cada 25 segundos y un evento de salida al abandonar la página. El endpoint de visitas no recibe el historial del chat en el código inspeccionado.
+5. **Skills:** el navegador genera una clave ECDSA no exportable y conserva el par en IndexedDB para firmar desafíos de dispositivo. Las operaciones del catálogo/instalación/status se envían al Worker Brain.
+
+### Hallazgos y recomendaciones
+
+- **Prioridad alta:** confirmar si `katia_gemini_key_4` contiene una clave real y retirar cualquier secreto de proveedor del almacenamiento cliente. Las claves privadas de proveedor deben permanecer en el backend.
+- **Prioridad alta:** añadir controles visibles para borrar historial, diario, gustos, recuerdos locales y token/sesión remota; documentar por separado el borrado remoto y su alcance.
+- **Prioridad alta:** minimizar el contexto enviado al proveedor. En particular, no enviar automáticamente diario y recuerdos si no son necesarios para responder a la consulta actual.
+- **Prioridad alta:** explicar claramente que los últimos mensajes y el contexto personal pueden procesarse en proveedores externos; pedir confirmación específica antes de enviar documentos.
+- **Prioridad media:** revisar si el registro de visitantes necesita modelo exacto del dispositivo y heartbeat tan frecuente; preferir datos agregados/minimizados cuando sea suficiente.
+- **Prioridad media:** revisar retención, borrado, ubicación/procesamiento y condiciones de Groq, Google y Cloudflare con la documentación/cuentas reales antes de redactar promesas de privacidad.
+
+### Alcance y límites
+
+Revisión estática del frontend de la rama `web-quality/phase-1-audit`. No se inspeccionó aquí la configuración interna de retención de Groq/Google ni se realizó captura de tráfico real. No se comprobó el contenido efectivo de la clave Gemini ni si está activa. No se modificó código, producción, Workers ni bases de datos.
