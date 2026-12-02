@@ -79,3 +79,6 @@ El color secundario también se usa en la navegación oscura; hace falta definir
 
 ### Recomendación de corrección visual
 No cambiar `--muted` globalmente sin revisar los contextos: se usa tanto en tarjetas claras como en paneles oscuros. Preparar tokens separados para texto secundario en superficies claras y oscuras, y corregir especialmente la descripción de Skills, cuyo color actual es demasiado claro para la tarjeta blanca. Mantener las pruebas de contraste para texto normal (4.5:1), texto grande (3:1), controles, bordes y estados de foco.
+
+## Hallazgo funcional adicional fuera de los 20 puntos
+Se detectó en `main` que las cuatro funciones de exportación de Office Studio (DOCX, XLSX, PPTX y PDF) contienen cuerpos vacíos con comentarios de marcador de posición. No se modificaron. La evidencia y el impacto probable están documentados en `HALLAZGO_OFFICE_STUDIO_GENERADORES_2026-12-02.md`. Requiere una reparación separada y pruebas de descarga/apertura en Android.
