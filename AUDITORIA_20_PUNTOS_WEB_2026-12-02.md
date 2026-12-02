@@ -5,7 +5,7 @@
 
 | # | Punto | Estado | Hallazgo |
 |---:|---|---|---|
-| 1 | Aviso legal | Pendiente | Falta definir responsable adulto/entidad y contacto. No publicar datos personales del creador menor. |
+| 1 | Aviso legal | Borrador preparado, no publicar | Se creó `AVISO_LEGAL_BORRADOR.md` con campos pendientes para responsable adulto/entidad, contacto y revisión local. No publicar ni añadir datos personales del creador menor. |
 | 2 | Política de privacidad | En revisión, no publicar | Borrador con hallazgos reales y aviso de visitantes v2 más transparente en la rama. El Worker activo aún exige v1; hace falta actualización compatible y pruebas aisladas. Siguen pendientes responsable adulto, conservación, eliminación y revisión legal. |
 | 3 | HTTPS | Correcto en código | La web usa URL HTTPS y los CDN externos observados también usan HTTPS. No se hizo una prueba TLS exhaustiva. |
 | 4 | Aviso de cookies | Condicional | No se encontró `document.cookie` en `index.html` ni en los cinco scripts locales revisados. Los proveedores de alojamiento/CDN pueden gestionar sus propios registros o cookies; revisar sus condiciones antes de decidir el aviso definitivo. |
@@ -187,3 +187,7 @@ El frontend de la rama ahora informa sobre nombre, identificadores aleatorios, d
 
 ### Revisión de cookies y analítica en scripts locales
 Se escanearon index.html y los cinco scripts locales cargados por la página. No se encontraron accesos directos a document.cookie ni referencias a las integraciones conocidas de analítica (gtag/GA, GTM, Hotjar, Clarity o Meta Pixel). Esta comprobación no descarta cookies, logs o telemetría del alojamiento, CDN, Workers o proveedores externos.
+
+
+### Aviso legal
+Se añadió AVISO_LEGAL_BORRADOR.md como plantilla interna. No es una página pública ni asesoramiento legal. No se puede cerrar el punto hasta que una persona adulta responsable o entidad acepte operar el servicio, defina un canal de contacto y revise el contenido conforme a la normativa aplicable.
