@@ -409,3 +409,20 @@ Se revisaron los breakpoints y la estructura HTML/CSS. La página ya tenía una 
 **Validación y límites:** se verificó estáticamente la presencia y el orden de las reglas responsive. No se ejecutó una prueba visual real en Chrome Android ni se midieron anchos físicos; quedan pendientes pruebas en 320, 360, 390, 412 y 768 px, orientación horizontal, teclado abierto, TalkBack y apertura de Office Studio. Por ello, este punto queda **implementado en CSS, pendiente de validación visual en dispositivo**; no se afirma compatibilidad perfecta en todos los móviles.
 
 **Resultado:** refuerzo responsive aplicado en la rama web-quality/phase-1-audit. Producción (main), Workers y bases de datos permanecen intactos.
+
+
+## Punto 15/20: página 404 personalizada (2026-12-02)
+
+Se inspeccionó el archivo `404.html` ya existente en la rama de auditoría. GitHub Pages reconoce un archivo `404.html` en la raíz del repositorio como página de error personalizada para las rutas que no encuentra dentro del sitio.
+
+**Mejoras aplicadas en la rama de auditoría:**
+- Se conservó la identidad violeta de Katia y el mensaje amigable, con explicación clara de que la dirección no existe o cambió.
+- Se reforzó el título de página y la descripción para que el error sea comprensible en la pestaña y para tecnologías de asistencia.
+- Se mejoró la adaptación a móviles: ancho fluido, tipografía adaptable, botón de 48 px y márgenes que respetan las zonas seguras del dispositivo.
+- Se añadió un indicador visual animado con respeto a `prefers-reduced-motion`.
+- Se mantuvo un enlace directo al inicio del sitio (`/katia-ai/`) y una sugerencia para revisar la dirección.
+- Se mantuvo la página independiente, liviana y sin JavaScript, bibliotecas externas ni llamadas al Worker.
+
+**Validación y límites:** se comprobó estáticamente que `404.html` está en la raíz del repositorio, contiene el enlace de retorno correcto para el proyecto GitHub Pages y dispone de estilos móviles y foco visible. No se pudo provocar una ruta inexistente en el despliegue de producción ni verificar la página servida por GitHub Pages desde esta rama aislada. La confirmación final requiere publicar el cambio y abrir una URL inexistente bajo `/katia-ai/`.
+
+**Resultado:** página 404 personalizada mejorada en `web-quality/phase-1-audit`. La rama `main`, el Worker y las bases de datos permanecen intactos.
