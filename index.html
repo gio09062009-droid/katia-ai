@@ -463,8 +463,8 @@ footer{color:#806d96}
   <form id="visitorForm">
    <label for="visitorName">Tu nombre</label>
    <input id="visitorName" name="name" type="text" maxlength="60" minlength="2" autocomplete="name" placeholder="Escribí tu nombre" required>
-   <label class="visitor-consent"><input id="visitorConsent" type="checkbox" required><span>Acepto que Katia guarde el nombre que escribo, la fecha y hora de entrada y salida, y datos técnicos básicos del navegador/dispositivo. Esta información será visible únicamente para la administración de Katia.</span></label>
-   <p class="visitor-privacy">El nombre ingresado no se verifica como identidad real. El modelo exacto del dispositivo puede no estar disponible. La hora de salida puede ser aproximada si se pierde la conexión.</p>
+   <label class="visitor-consent"><input id="visitorConsent" type="checkbox" required><span>Entiendo que, al entrar, Katia registra el nombre que escribo y dos identificadores aleatorios: uno de visitante y otro para esta visita. En la entrada envía, cuando están disponibles, el modelo del dispositivo, el sistema operativo y el navegador. Mientras la página está abierta, envía una señal de actividad aproximadamente cada 25 segundos e intenta registrar la salida. Estos datos se procesan y almacenan mediante Cloudflare Workers y D1 para gestionar el registro de visitas. La hora de salida puede faltar o ser aproximada si se pierde la conexión. Este consentimiento cubre solo el registro de visitas; el chat y los documentos pueden enviar contenido a los proveedores de IA configurados. No compartas contraseñas ni información sensible.</span></label>
+   <p class="visitor-privacy">El nombre ingresado no se verifica como identidad real. El modelo exacto del dispositivo puede no estar disponible. La política completa, los plazos de conservación y el canal de solicitudes de eliminación siguen pendientes de definición.</p>
    <button id="visitorEnter" type="submit" disabled>Entrar a Katia ✨</button>
    <div id="visitorError" class="visitor-error" role="status"></div>
   </form>
@@ -2387,7 +2387,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 /* ===== VISITOR LOG · Katia AI ===== */
 (() => {
  const VISITOR_API_KATIA = "https://katia-visitor.gio09062009.workers.dev/api/visit";
- const CONSENT_VERSION = "visitor-privacy-1";
+ const CONSENT_VERSION = "visitor-privacy-2";
  let visitState = null, heartbeatTimer = null, exitSent = false;
  const $ = id => document.getElementById(id);
  const makeId = () => (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)}));
