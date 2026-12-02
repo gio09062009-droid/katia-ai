@@ -1168,12 +1168,12 @@ async function eliminarMemoria(index){
 /* ========== NAVEGACIÓN ========== */
 function cambiarSeccion(nombre){
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
- document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+ document.querySelectorAll(".nav-btn").forEach(b=>{b.classList.remove("active");b.removeAttribute("aria-current");});
 
  const sec = document.getElementById("section-"+nombre);
  const btn = document.querySelector(`.nav-btn[data-section="${nombre}"]`);
  if(sec) sec.classList.add("active");
- if(btn) btn.classList.add("active");
+ if(btn){btn.classList.add("active");btn.setAttribute("aria-current","page");}
 
  if(nombre==="skills"){renderSkills();cargarSkillsRemotas();}
  if(nombre==="store"){renderStore();cargarCatalogoSkills();}
@@ -1633,7 +1633,7 @@ function limpiarChat(){
 function abrirMemoria(){
  document.getElementById("panelContent").innerHTML=`
  <p>🧠 Recuerdos guardados de Katia.</p>
- <textarea id="memoryInput" placeholder="Escribí algo que Katia debería recordar..."></textarea>
+ <textarea id="memoryInput" aria-label="Nuevo recuerdo para Katia" placeholder="Escribí algo que Katia debería recordar..."></textarea>
  <button class="action" onclick="guardarMemoria()">Guardar recuerdo</button>
  <div id="memoryList"></div>`;
  mostrarMemorias();
@@ -1680,7 +1680,7 @@ function mostrarMemorias(){
 function abrirDiario(){
  document.getElementById("panelContent").innerHTML=`
  <p>📖 Tu diario personal.</p>
- <textarea id="diaryInput" placeholder="Escribí una nueva entrada..."></textarea>
+ <textarea id="diaryInput" aria-label="Nueva entrada del diario" placeholder="Escribí una nueva entrada..."></textarea>
  <button class="action" onclick="guardarDiario()">Guardar entrada</button>
  <div id="diaryList"></div>`;
  mostrarDiario();
@@ -1715,7 +1715,7 @@ function mostrarDiario(){
 function abrirGustos(){
  document.getElementById("panelContent").innerHTML=`
  <p>✨ Cosas que te gustan.</p>
- <textarea id="likeInput" placeholder="Agregá algo que te guste..."></textarea>
+ <textarea id="likeInput" aria-label="Agregar un gusto" placeholder="Agregá algo que te guste..."></textarea>
  <button class="action" onclick="guardarGusto()">Guardar gusto</button>
  <div id="likesList"></div>`;
  mostrarGustos();
@@ -1833,7 +1833,7 @@ function mostrarSelectorVoces(){
   return `<option value="${uri.replace(/"/g,'&quot;')}"${seleccionada}>${v.name||"(sin nombre)"} · ${v.lang||""}</option>`;
  }).join("");
  contenedor.innerHTML = `
-  <select id="voiceSelect">
+  <select id="voiceSelect" aria-label="Seleccionar voz de Katia">
    <option value="">Automática (recomendada)</option>
    ${opciones}
   </select>
@@ -1893,6 +1893,46 @@ function guardarNombre(){
  actualizarPerfil();
 }
 
+
+let katiaDialogReturnFocus = null;
+function abrirDialogoAccesible(id){
+ const dialog=document.getElementById(id);
+ if(!dialog)return;
+ katiaDialogReturnFocus=document.activeElement;
+ dialog.setAttribute("aria-hidden","false");
+ requestAnimationFrame(()=>{
+  const first=dialog.querySelector('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
+  (first||dialog).focus();
+ });
+}
+function cerrarDialogoAccesible(id){
+ const dialog=document.getElementById(id);
+ if(dialog)dialog.setAttribute("aria-hidden","true");
+ if(katiaDialogReturnFocus&&katiaDialogReturnFocus.isConnected){
+  katiaDialogReturnFocus.focus();
+ }
+ katiaDialogReturnFocus=null;
+}
+function controlarTecladoDialogos(event){
+ const dialog=["officeOverlay","overlay"]
+  .map(id=>document.getElementById(id))
+  .find(el=>el&&el.classList.contains("open")&&el.getAttribute("aria-hidden")==="false");
+ if(!dialog)return;
+ if(event.key==="Escape"){
+  event.preventDefault();
+  if(dialog.id==="officeOverlay")cerrarOffice();else cerrarPanel();
+  return;
+ }
+ if(event.key!=="Tab")return;
+ const focusables=[...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+  .filter(el=>el.getClientRects().length>0);
+ if(!focusables.length){event.preventDefault();dialog.focus();return;}
+ const first=focusables[0],last=focusables[focusables.length-1];
+ if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+ else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+}
+document.addEventListener("keydown",controlarTecladoDialogos);
+
 function abrirPanel(tipo){
  const overlay=document.getElementById("overlay");
  const title=document.getElementById("panelTitle");
@@ -1901,11 +1941,13 @@ function abrirPanel(tipo){
  else if(tipo==="diary"){title.textContent="📖 Diario";abrirDiario();}
  else if(tipo==="likes"){title.textContent="✨ Mis gustos";abrirGustos();}
  else{title.textContent="⚙️ Configuración";abrirConfiguracion();}
+ abrirDialogoAccesible("overlay");
 }
 
 function cerrarPanel(event){
  if(event&&event.target.id!=="overlay")return;
  document.getElementById("overlay").classList.remove("open");
+ cerrarDialogoAccesible("overlay");
 }
 
 const OFFICE_LIBRARY_SOURCES=[
@@ -1937,6 +1979,7 @@ function cargarBibliotecasOffice(){
 }
 async function abrirOffice(){
  document.getElementById("officeOverlay").classList.add("open");
+ abrirDialogoAccesible("officeOverlay");
  const archivo=document.getElementById("documentFile");
  const analizar=document.getElementById("analyzeButton");
  const crear=document.getElementById("createButton");
@@ -1950,7 +1993,7 @@ async function abrirOffice(){
   estadoOffice("createStatus","⚠️ No se pudieron cargar las herramientas: "+error.message+" Cerrá y volvé a abrir Office Studio para reintentar.");
  }
 }
-function cerrarOffice(){document.getElementById("officeOverlay").classList.remove("open");}
+function cerrarOffice(){document.getElementById("officeOverlay").classList.remove("open");cerrarDialogoAccesible("officeOverlay");}
 
 function exportarDatos(){
  const datos={historial,memorias,diario,gustos,installedSkills,exportado:new Date().toISOString()};
