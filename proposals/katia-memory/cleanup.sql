@@ -1,5 +1,5 @@
--- Limpieza manual/programada de claves antiguas del rate limiter.
--- Ejecutar únicamente tras aprobación, como tarea programada de mantenimiento.
--- No afecta a perfiles, sesiones, memorias ni auditoría.
+-- PROPUESTA SOLAMENTE. NO EJECUTAR EN PRODUCCIÓN.
+-- Purga únicamente claves del limitador con más de 24 horas.
+-- No afecta a sesiones, perfiles, memorias, conversaciones ni visitas.
 DELETE FROM session_creation_limits
 WHERE window_start < unixepoch() - 86400;
