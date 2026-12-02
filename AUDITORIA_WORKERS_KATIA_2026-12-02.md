@@ -123,3 +123,25 @@ Recomendación para una futura propuesta aislada:
 5. No desplegar ni migrar hasta probar en staging y recibir autorización expresa.
 
 Este hallazgo es de inspección estática. No se consultaron IP, hashes, tokens ni valores de secretos, y no se modificó el Worker.
+
+## Revisión complementaria: katia-skills (Worker desplegado)
+
+Controles positivos confirmados por lectura del código:
+- Cuerpo de solicitud limitado a 8 KiB mediante lectura acotada del stream.
+- Orígenes de navegador validados contra `ALLOWED_ORIGINS`; solicitudes sin Origin no se tratan como autenticadas.
+- La identidad de Katia Brain se verifica mediante HMAC-SHA-256, emisor/audiencia fijos y vigencia máxima de cinco minutos.
+- La identidad de dispositivo usa un desafío de cinco minutos vinculado a clave pública P-256, contexto y nonce; la marca de consumo se actualiza condicionalmente y se comprueba que exactamente una solicitud lo consumió.
+- Importación desde GitHub resuelve la referencia a un commit SHA inmutable antes de leer el árbol.
+- El paquete se limita a 50 archivos, 64 KiB por archivo y 256 KiB totales.
+- El analizador solo admite archivos de texto Markdown/JSON/TXT y bloquea extensiones ejecutables, binarios y documentos activos.
+- El manifiesto exige punto de entrada declarativo Markdown/JSON; no se encontró evaluación ni ejecución del contenido del paquete.
+- La instalación requiere identidad autenticada, aprobación explícita y permisos concedidos como subconjunto de los solicitados; se guarda inicialmente desactivada.
+
+Limitaciones y pruebas pendientes:
+- Las advertencias de contenido se basan en patrones/regex; no constituyen detección completa de prompt injection ni garantizan que una Skill sea segura.
+- Los contenidos importados deben seguir tratándose como instrucciones/datos no confiables por Katia Brain; no deben poder sobrescribir políticas del sistema ni ejecutar herramientas sin autorización independiente.
+- Probar replay concurrente del desafío, revocación de identidad, firmas inválidas, contextHash incorrecto, archivos duplicados, rutas con traversal, manifiestos malformados y repositorios con árbol truncado.
+- Revisar límites de concurrencia y rate limiting de endpoints de análisis/registro para prevenir consumo abusivo de la API de GitHub y D1.
+- Mantener la ejecución de Skills deshabilitada hasta que exista un sandbox aislado y una revisión de permisos por acción.
+
+**Evaluación provisional:** los controles estáticos del Worker de Skills son sólidos para un catálogo declarativo sin ejecución de código. No equivalen a una auditoría dinámica ni justifican activar ejecución automática. No se modificó el Worker ni se ejecutaron acciones sobre el catálogo.
