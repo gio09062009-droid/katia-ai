@@ -270,3 +270,25 @@ También el selector de voz insertaba `voiceURI`, nombre y lenguaje del proveedo
 Probar en un preview aislado nombres de Skill, descripciones, publisher, skillId, version, voz y voiceURI con caracteres como comillas, apóstrofes, etiquetas HTML y cadenas tipo `<img onerror=...>`. Deben mostrarse literalmente y no crear elementos ni ejecutar manejadores. Verificar además activar/desactivar/instalar/ficha, filtro, orden y selección/guardado de voz en Android.
 
 **Alcance:** modificación del frontend en `web-quality/phase-1-audit` únicamente. No se modificó `main`, el sitio publicado ni ningún Worker.
+
+
+## Revisión adicional de dependencias externas y resiliencia del avatar (2026-12-02)
+
+### Hallazgos estáticos
+
+1. **Office Studio:** carga siete bibliotecas desde jsDelivr, cdnjs y unpkg. Las versiones de paquete están fijadas (pptxgenjs@4.0.1, mammoth@1.8.0, xlsx@0.18.5, pdf.js@3.11.174, jszip@3.10.1, jspdf@2.5.1, docx@8.5.0), pero el cargador crea etiquetas script sin integrity ni crossOrigin. Esto deja la verificación de integridad de los recursos al transporte/CDN; no se detectó compromiso de ninguna biblioteca.
+2. **LivLiv Player:** el módulo se importa dinámicamente desde jsDelivr con versión de paquete fijada @livliv-dev/player@0.6.1, pero no hay comprobación SRI. El modelo .livliv se obtiene desde una URL de raw.githubusercontent.com en la rama main; esa referencia es mutable y no identifica un commit inmutable.
+3. **Voz Piper:** los scripts ort.wasm.min.js, piper_phonemize.js y piper-browser.js se cargan desde GitHub Pages sin versión/commit explícito ni verificación de integridad. El modelo ONNX y su JSON sí usan una referencia de repositorio fijada (375a0fe). La interfaz avisa que la primera descarga del modelo ronda 114 MB.
+4. **Política de seguridad:** no se encontró una CSP declarada en el HTML. La página usa varios manejadores inline, por lo que una CSP estricta requeriría primero migrarlos a listeners y diseñar una política compatible. En GitHub Pages no se configuraron encabezados HTTP propios en esta revisión.
+5. **Respaldo LivLiv:** el comentario del módulo dice que el avatar clásico queda como respaldo, pero buildUi() lo oculta y el camino de error de loadModel() también lo mantiene oculto. Si WebGL2, el módulo o el modelo fallan, la interfaz puede quedar sin avatar visible. No se cambió porque la decisión de UX sobre mostrar un avatar alternativo debe respetar el diseño solicitado.
+6. **Plantillas DOM restantes:** las asignaciones innerHTML de katia-enhancements-v3.js y katia-power-center.js observadas contienen plantillas estáticas; no se encontró interpolación de mensajes, nombres, resultados remotos o metadatos de usuario en esas asignaciones. Se conserva como deuda de mantenimiento, no como XSS confirmado.
+
+### Recomendaciones antes de producción
+
+- Preferir alojar localmente las bibliotecas críticas o incorporar hashes SRI comprobados y actualizados de forma controlada.
+- Fijar el modelo LivLiv a un commit SHA o release inmutable, no a main.
+- Fijar versiones/commits de los scripts Piper y validar sus hashes; revisar además licencias y origen de los artefactos.
+- Diseñar CSP después de migrar los manejadores inline y probar todos los flujos; no aplicar una política estricta a ciegas.
+- Decidir explícitamente si se desea mostrar un avatar alternativo cuando LivLiv no pueda iniciarse.
+
+**Alcance:** inspección estática de la rama web-quality/phase-1-audit. No se probó la descarga real de cada CDN, no se verificaron hashes remotos y no se ejecutó la app en Android. No se modificó la configuración de producción, el modelo, LivLiv ni ningún Worker.
