@@ -16,12 +16,12 @@
 | 9 | Favicon | Preparado en rama | Se añadió `assets/favicon.svg` y se enlazó desde la página principal y la 404. |
 | 10 | Alt de imágenes | Correcto en HTML | Los dos elementos `<img>` encontrados incluyen texto alternativo. |
 | 11 | Imágenes comprimidas | Parcial | El avatar usa WebP y el archivo local existe. No se midió calidad visual ni se hizo una auditoría completa de todos los recursos. |
-| 12 | Velocidad | Riesgo identificado | Siete bibliotecas externas de documentos se cargan sin `defer` en el `<head>` y pueden retrasar el primer render. No se midió aún con Lighthouse/Pagespeed. |
-| 13 | Contraste | Riesgo identificado | Hay pares con contraste insuficiente: `#806d96` sobre `#f3eaff` ≈ 3.97:1 y `#d8c5e8` sobre la tarjeta blanca de Skills ≈ 1.61:1. Ambos quedan por debajo del 4.5:1 requerido para texto normal WCAG AA. Requiere auditoría de todos los estados y fondos. |
+| 12 | Velocidad | Optimización aplicada en rama | Las siete bibliotecas de Office Studio ahora se cargan bajo demanda al abrir el módulo. Falta medir Lighthouse/PageSpeed y verificar Android. |
+| 13 | Contraste | Corregido parcialmente en rama | Se ajustaron los pares de texto secundario revisados a más de 4.5:1. Falta comprobar estados hover/focus/disabled, controles y contenido dinámico; no es certificación WCAG completa. |
 | 14 | Diseño móvil | Parcialmente correcto | Hay meta viewport, estilos flexibles y media queries hasta 760 px. Falta prueba funcional en varios tamaños/dispositivos. |
 | 15 | Página 404 | Preparado en rama | Se añadió `404.html` con diseño adaptable y enlace de regreso a Katia. |
 | 16 | Enlaces rotos | Parcial | Los seis recursos locales principales referenciados (avatar y cinco scripts) existen. No hay enlaces HTML `<a>` en el documento; no se probaron todos los endpoints externos en ejecución. |
-| 17 | Anti-spam | Propuesta reforzada | El Worker activo aún no tiene rate limit. Se preparó una propuesta con límite por HMAC de IP, cuerpo máximo y pruebas pendientes; no está desplegada. |
+| 17 | Anti-spam | En revisión | El Worker de visitantes aún necesita limitación. Hay una propuesta HMAC aislada; Katia Brain sí tiene límite de 30 solicitudes/60 s, pero su lectura de JSON debe acotarse por stream y el límite adelantarse antes del parseo. Nada está desplegado desde esta auditoría. |
 | 18 | Botón WhatsApp | No necesario por defecto | No se encontró enlace WhatsApp. Es opcional para una aplicación de IA; no conviene añadirlo sin un canal de soporte definido. |
 | 19 | Analítica | No detectada | No se encontró Google Analytics, GTM, Hotjar, Clarity ni Meta Pixel en el HTML revisado. Mantenerlo así reduce recopilación adicional. |
 | 20 | CTA único | No aplica literalmente | Katia es una aplicación interactiva con varias herramientas. La acción principal es enviar un mensaje; forzar un único CTA podría perjudicar la navegación. |
@@ -112,3 +112,15 @@ Comprobaciones estáticas:
 - [ ] Falta probar carga correcta, reintento ante fallo de red, lectura y creación de DOCX/XLSX/PPTX/PDF en navegador real.
 
 La optimización reduce las descargas bloqueantes iniciales de esas bibliotecas; no se afirma todavía una mejora numérica de LCP/FCP sin medición. Todo sigue únicamente en `web-quality/phase-1-audit`.
+
+
+## Actualización de auditoría de Workers (2026-12-02)
+
+Se revisaron en modo lectura los Workers katia-memory y katia-braine, además de los Workers de laboratorio disponibles.
+
+- katia-memory: se creó una propuesta HMAC + UPSERT/RETURNING y limpieza, sin migración ni despliegue.
+- katia-braine: se confirmó rate limiting 30 solicitudes/60 s para chat/tutor/autenticación. Se detectó que readJson usa request.text() antes de comprobar el tamaño real y que chat/tutor parsean antes de consumir el límite. Se creó un lector de JSON por stream como propuesta aislada.
+- El entorno security-lab no tiene bindings configurados y no existe una D1 aislada disponible; no se hicieron pruebas de integración contra la D1 productiva.
+- Los logs de Katia Brain están habilitados y persistidos; la redacción de query string está desactivada. Se recomienda revisar retención y evitar datos sensibles en URLs.
+
+La revisión detallada está en AUDITORIA_WORKERS_KATIA_2026-12-02.md. Las propuestas de código están en proposals/katia-memory y proposals/katia-brain.
