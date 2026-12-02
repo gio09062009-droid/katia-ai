@@ -232,3 +232,10 @@ Se volvió a inspeccionar el módulo principal del Worker desplegado y se verifi
 Se creó `proposals/katia-braine/STREAM_BODY_AND_RATE_LIMIT.md` con helpers y orden sugerido. La propuesta no está integrada. Requiere pruebas con cuerpos chunked, Content-Length falso/ausente, UTF-8 inválido, concurrencia, binding/IP ausentes, redes compartidas y regresión funcional.
 
 **Estado:** inspección estática del código desplegado y propuesta de corrección. No se modificó ni desplegó `katia-braine`; las rutas de video permanecen sin habilitar.
+
+
+### Validación local de lectura incremental propuesta
+- Se creó `proposals/katia-braine/read-json-stream.js` como helper independiente, sin integrarlo al Worker.
+- Pasó `node --check` y pruebas smoke locales de JSON válido, cuerpo sobredimensionado, JSON malformado y Content-Length no numérico.
+- Se probó localmente el UPSERT + RETURNING del limitador de memoria con SQLite 3.46.1: intentos 1–10, saturación en 11 y reinicio tras ventana vencida.
+- Estas son pruebas locales de lógica; no sustituyen pruebas en Cloudflare Workers ni integración con D1 aislada.
