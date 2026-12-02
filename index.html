@@ -5,6 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090611">
 <title>Katia AI 💜</title>
+<meta name="description" content="Katia AI es una asistente virtual web con conversación, voz y herramientas para documentos y aprendizaje.">
+<link rel="canonical" href="https://gio09062009-droid.github.io/katia-ai/">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Katia AI 💜">
+<meta property="og:description" content="Una asistente virtual web con conversación, voz y herramientas para documentos y aprendizaje.">
+<meta property="og:url" content="https://gio09062009-droid.github.io/katia-ai/">
+<meta property="og:site_name" content="Katia AI">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Katia AI 💜">
+<meta name="twitter:description" content="Una asistente virtual web con conversación, voz y herramientas para documentos y aprendizaje.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Katia AI",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "Web",
+  "url": "https://gio09062009-droid.github.io/katia-ai/",
+  "description": "Asistente virtual web con conversación, voz y herramientas para documentos y aprendizaje."
+}
+</script>
 
 <!-- BIBLIOTECAS -->
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js"></script>
@@ -429,6 +451,19 @@ footer{color:#806d96}
 #visitorGate .visitor-error{min-height:20px;color:#fda4af;font-size:12px;text-align:center;margin-top:10px}
 #visitorGate .visitor-privacy{font-size:10px;color:#9d8aad}
 
+
+/* Accesibilidad: foco visible y respeto por preferencias de movimiento. */
+:focus-visible{outline:3px solid #f0abfc!important;outline-offset:3px!important}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* Contraste AA en los textos secundarios identificados en la auditoría. */
+.skill-card .desc{color:#665477}
+.office-head p,.small-note,.provider-info{color:#b9a7cb}
+.main-nav .nav-btn{color:#b9a7cb}
+.skip-link{position:absolute;z-index:10000;top:8px;left:8px;transform:translateY(-160%);padding:10px 14px;border:2px solid #f0abfc;border-radius:10px;background:#2e1644;color:#fff;font-weight:700;text-decoration:none}
+.skip-link:focus,.skip-link:focus-visible{transform:translateY(0);outline:3px solid #fff;outline-offset:3px}
+
 </style>
   <link rel="stylesheet" href="assets/katia-enhancements.css?v=5">\n</head>
 
@@ -450,6 +485,7 @@ footer{color:#806d96}
 </section>
 
 <div class="app">
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 <header>
  <div class="brand">
   <div class="brand-icon"><img src="assets/katia-avatar.webp" alt="Katia"></div>
@@ -464,7 +500,7 @@ footer{color:#806d96}
 
 <!-- ==================== SECCIÓN CHAT ==================== -->
 <section id="section-chat" class="section active">
- <main class="chat-main">
+ <main class="chat-main" id="main-content" tabindex="-1">
   <section class="left">
    <div class="orb-area">
     <div class="orb-ring"></div>
