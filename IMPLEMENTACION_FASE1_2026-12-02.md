@@ -15,7 +15,7 @@
 - Respeto por `prefers-reduced-motion`.
 - Contraste de descripciones de Skills ligado a la variable de texto del tema, para que no se oscurezca incorrectamente en modo oscuro. Se retiró una regla demasiado amplia que podía reducir contraste en temas claros.
 - Controles del avatar LivLiv con altura mínima de 44 px.
-- Se conservaron los scripts originales de Office Studio y los scripts de Katia. La comparación estática inicial confirmó que todos los scripts preexistentes seguían presentes.
+- Se conservaron las siete bibliotecas externas de Office Studio y las referencias a los módulos externos de Katia. El script principal inline recibió únicamente ajustes de etiquetas y atributos accesibles en el marcado generado; no se reescribieron las funciones de negocio.
 
 ## Decisiones: no añadir o no publicar
 - **Aviso legal y política de privacidad:** se mantienen como borradores internos. Faltan responsable adulto/entidad, contacto oficial, plazos reales de conservación y proceso de eliminación; no publicar promesas ni datos inventados.
@@ -31,7 +31,7 @@
 ## Pendiente de validación antes de integrar
 1. Probar la página en Chrome Android: 320/360/390/412 px, orientación horizontal y zoom.
 2. Comprobar favicon, metadatos, sitemap y página 404 una vez desplegados en entorno de prueba.
-3. Recorrer toda la interfaz con teclado y TalkBack; verificar foco, diálogos y anuncios dinámicos.
+3. Recorrer toda la interfaz con teclado y TalkBack; verificar foco, diálogos, etiquetas de los campos generados y anuncios dinámicos.
 4. Medir Lighthouse/PageSpeed; no se afirma una mejora numérica todavía.
 5. Probar carga, lectura y creación de DOCX/XLSX/PPTX/PDF antes de cualquier cambio de rendimiento en Office Studio.
 6. Diseñar y probar los cambios de Workers en entorno aislado, nunca con pruebas de carga en producción.
