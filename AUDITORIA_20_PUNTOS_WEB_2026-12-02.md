@@ -8,7 +8,7 @@
 | 1 | Aviso legal | Pendiente | Falta definir responsable adulto/entidad y contacto. No publicar datos personales del creador menor. |
 | 2 | Política de privacidad | En revisión, no publicar | Borrador con hallazgos reales y aviso de visitantes v2 más transparente en la rama. El Worker activo aún exige v1; hace falta actualización compatible y pruebas aisladas. Siguen pendientes responsable adulto, conservación, eliminación y revisión legal. |
 | 3 | HTTPS | Correcto en código | La web usa URL HTTPS y los CDN externos observados también usan HTTPS. No se hizo una prueba TLS exhaustiva. |
-| 4 | Aviso de cookies | Condicional | No se encontró uso directo de `document.cookie` en el HTML revisado. No afirmar que ningún proveedor usa cookies/logs sin revisar sus condiciones. |
+| 4 | Aviso de cookies | Condicional | No se encontró `document.cookie` en `index.html` ni en los cinco scripts locales revisados. Los proveedores de alojamiento/CDN pueden gestionar sus propios registros o cookies; revisar sus condiciones antes de decidir el aviso definitivo. |
 | 5 | Meta title/description | Preparado en rama | Se añadió meta description, canonical, Open Graph y Twitter metadata; el título sigue siendo Katia AI. |
 | 6 | Schema | Preparado en rama | Se añadió JSON-LD `SoftwareApplication` mínimo; JSON validado y sin precios ni reseñas inventadas. |
 | 7 | Sitemap/robots.txt | Preparado en rama | Se añadieron `sitemap.xml` y `robots.txt` para la URL pública de Katia AI. |
@@ -23,7 +23,7 @@
 | 16 | Enlaces rotos | Recursos locales verificados estáticamente | Se comprobaron favicon, CSS, cinco scripts y avatar WebP en la rama; el avatar se verificó como binario WebP. El enlace de salto y la vuelta desde 404 tienen destinos internos válidos. No se probaron todos los endpoints externos ni la navegación en navegador. |
 | 17 | Anti-spam | En revisión | El Worker de visitantes aún necesita limitación. Hay una propuesta HMAC aislada; Katia Brain sí tiene límite de 30 solicitudes/60 s, pero su lectura de JSON debe acotarse por stream y el límite adelantarse antes del parseo. Nada está desplegado desde esta auditoría. |
 | 18 | Botón WhatsApp | No necesario por defecto | No se encontró enlace WhatsApp. Es opcional para una aplicación de IA; no conviene añadirlo sin un canal de soporte definido. |
-| 19 | Analítica | No detectada | No se encontró Google Analytics, GTM, Hotjar, Clarity ni Meta Pixel en el HTML revisado. Mantenerlo así reduce recopilación adicional. |
+| 19 | Analítica | No detectada en archivos revisados | No se encontraron referencias a GA/gtag, GTM, Hotjar, Clarity ni Meta Pixel en `index.html` ni en los cinco scripts locales revisados. Revisar de nuevo si se agregan nuevos proveedores. |
 | 20 | CTA único | No aplica literalmente | Katia es una aplicación interactiva con varias herramientas. La acción principal es enviar un mensaje; forzar un único CTA podría perjudicar la navegación. |
 
 ## Próximas correcciones seguras sugeridas
@@ -183,3 +183,7 @@ El frontend de la rama ahora informa sobre nombre, identificadores aleatorios, d
 
 
 - Tras completar el registro de visitante, el foco del teclado se mueve al contenido principal de Katia para evitar que quede dentro del formulario oculto.
+
+
+### Revisión de cookies y analítica en scripts locales
+Se escanearon index.html y los cinco scripts locales cargados por la página. No se encontraron accesos directos a document.cookie ni referencias a las integraciones conocidas de analítica (gtag/GA, GTM, Hotjar, Clarity o Meta Pixel). Esta comprobación no descarta cookies, logs o telemetría del alojamiento, CDN, Workers o proveedores externos.
