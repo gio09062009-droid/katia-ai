@@ -180,3 +180,6 @@ El frontend de la rama ahora informa sobre nombre, identificadores aleatorios, d
 - index.html tiene title, description y canonical coherentes con el sitio.
 - 404.html tiene título propio, favicon relativo y enlace de regreso a /katia-ai/.
 - No se comprobó la respuesta HTTP real de GitHub Pages ni los códigos de estado externos porque esta rama no está desplegada como preview.
+
+
+- Tras completar el registro de visitante, el foco del teclado se mueve al contenido principal de Katia para evitar que quede dentro del formulario oculto.
