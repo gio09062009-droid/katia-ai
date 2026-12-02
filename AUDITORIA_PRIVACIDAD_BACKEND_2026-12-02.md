@@ -109,3 +109,15 @@ Documentación consultada:
 - No se ejecutaron INSERT, UPDATE, DELETE, migraciones, despliegues ni cambios de configuración.
 - Se actualizó el borrador interno `POLITICA_PRIVACIDAD_BORRADOR.md` en esta rama de auditoría.
 - Producción permanece sin cambios por esta auditoría.
+
+
+
+## Mapa de datos del frontend y recomendaciones (2026-12-02)
+
+La inspección de la rama `web-quality/phase-1-audit` identificó persistencia local de historial, memorias, diario, gustos, nombre visible, preferencia de proveedor, voz, token de sesión remota y un campo de almacenamiento denominado `katia_gemini_key_4`. También se conserva un identificador persistente de visitante. No se verificó si el campo de clave Gemini contiene actualmente un secreto válido.
+
+El chat prepara los últimos 20 mensajes y un contexto que puede incorporar hasta 15 memorias, 15 gustos y 10 entradas de diario; el contexto se limita a 30.000 caracteres antes de enviarse al Worker Brain. La memoria remota se sincroniza con el Worker de memoria usando un token guardado en localStorage. Office Studio puede enviar texto extraído de documentos al Worker (límite frontend observado: 50.000 caracteres). El registro de visitantes recibe identificadores, nombre visible y metadatos técnicos del dispositivo/navegador, con heartbeat aproximado de 25 segundos. En el código inspeccionado, el endpoint de visitas no recibe el historial de chat.
+
+**Prioridades:** verificar y retirar secretos de proveedor del navegador; ofrecer borrado local y remoto comprensible; minimizar el contexto personal enviado; explicar el procesamiento por proveedores externos; solicitar confirmación clara antes del envío de documentos; revisar minimización de metadatos y frecuencia de heartbeat.
+
+**Límites:** análisis estático del frontend, sin captura de tráfico, sin verificación del contenido de la clave Gemini y sin revisión de retención contractual/configurada en los proveedores. No se modificaron código, producción, Workers ni bases de datos.
