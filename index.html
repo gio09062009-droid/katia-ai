@@ -480,8 +480,8 @@ footer{color:#806d96}
  </div>
  <div class="header-actions">
   <button class="office-open" onclick="abrirOffice()">🏢 Office Studio</button>
-  <button class="icon-btn" onclick="abrirPanel('memory')">🧠</button>
-  <button class="icon-btn" onclick="abrirPanel('settings')">⚙️</button>
+  <button class="icon-btn" aria-label="Abrir memoria" onclick="abrirPanel('memory')">🧠</button>
+  <button class="icon-btn" aria-label="Abrir configuración" onclick="abrirPanel('settings')">⚙️</button>
  </div>
 </header>
 
@@ -515,13 +515,13 @@ footer{color:#806d96}
      <div class="provider-status" id="brainStatus">🧠 Cerebro: Katia 3.1 (V1)</div>
      <div class="provider-status" id="voiceStatus">🎙️ Voz: automática</div>
     </div>
-    <button class="icon-btn" onclick="limpiarChat()">🗑️</button>
+    <button class="icon-btn" aria-label="Limpiar conversación" onclick="limpiarChat()">🗑️</button>
    </div>
    <div class="messages" id="messages"></div>
    <div class="composer">
-    <button class="mic-btn" id="micButton" onclick="alternarMicrofono()">🎙️</button>
+    <button class="mic-btn" id="micButton" aria-label="Iniciar dictado por voz" onclick="alternarMicrofono()">🎙️</button>
     <input id="userInput" aria-label="Mensaje para Katia" placeholder="Escribile algo a Katia..." autocomplete="off">
-    <button class="send-btn" id="sendButton" onclick="enviarMensaje()">➤</button>
+    <button class="send-btn" id="sendButton" aria-label="Enviar mensaje a Katia" onclick="enviarMensaje()">➤</button>
    </div>
   </section>
  </main>
@@ -716,7 +716,7 @@ footer{color:#806d96}
  <aside class="drawer" onclick="event.stopPropagation()">
   <div class="office-head">
    <h2 id="panelTitle">Configuración</h2>
-   <button class="icon-btn" onclick="cerrarPanel()">✕</button>
+   <button class="icon-btn" aria-label="Cerrar panel" onclick="cerrarPanel()">✕</button>
   </div>
   <div id="panelContent"></div>
  </aside>
@@ -1874,7 +1874,7 @@ function abrirConfiguracion(){
  </div>
  <hr style="border-color:#ffffff22;margin:20px 0">
  <div class="provider-box">
-  <label>🎀 Voz de Katia · Perfil Anime Kawaii</label>
+  <label for="voiceSelect">🎀 Voz de Katia · Perfil Anime Kawaii</label>
   <div class="provider-info">Voz más dulce y juvenil: velocidad 0.94 y tono 1.16. El timbre depende de las voces disponibles en tu Android.</div>
   <div id="voiceSelectContainer"><div class="provider-info">Cargando voces...</div></div>
  </div>
@@ -2025,10 +2025,10 @@ function alternarMicrofono(){
  reconocimiento.lang="es-ES";
  reconocimiento.interimResults=false;
  reconocimiento.continuous=false;
- reconocimiento.onstart=()=>{reconociendo=true;estadoOrb("listening","🎙️ Te estoy escuchando...");document.getElementById("micButton").textContent="⏹️";};
+ reconocimiento.onstart=()=>{reconociendo=true;estadoOrb("listening","🎙️ Te estoy escuchando...");document.getElementById("micButton").textContent="⏹️";document.getElementById("micButton").setAttribute("aria-label","Detener dictado por voz");};
  reconocimiento.onresult=event=>{document.getElementById("userInput").value=event.results[0][0].transcript;entradaPorMicrofono=true;enviarMensaje();};
  reconocimiento.onerror=event=>console.warn("Error de micrófono:",event.error);
- reconocimiento.onend=()=>{reconociendo=false;document.getElementById("micButton").textContent="🎙️";estadoOrb("","🟢 En línea · Lista para hablar");};
+ reconocimiento.onend=()=>{reconociendo=false;document.getElementById("micButton").textContent="🎙️";document.getElementById("micButton").setAttribute("aria-label","Iniciar dictado por voz");estadoOrb("","🟢 En línea · Lista para hablar");};
  reconocimiento.start();
 }
 
