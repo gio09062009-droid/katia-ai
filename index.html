@@ -1894,26 +1894,41 @@ function probarVozSeleccionada(){
  speechSynthesis.speak(utterance);
 }
 function mostrarSelectorVoces(){
- const contenedor = document.getElementById("voiceSelectContainer");
- if(!contenedor) return;
- if(!vocesDisponibles.length) cargarVocesDisponibles();
+ const contenedor=document.getElementById("voiceSelectContainer");
+ if(!contenedor)return;
+ if(!vocesDisponibles.length)cargarVocesDisponibles();
  if(!vocesDisponibles.length){
-  contenedor.innerHTML = '<div class="provider-info">Cargando voces del dispositivo...</div>';
+  const aviso=document.createElement("div");
+  aviso.className="provider-info";
+  aviso.textContent="Cargando voces del dispositivo...";
+  contenedor.replaceChildren(aviso);
   return;
  }
- const opciones = vocesDisponibles.map(v => {
-  const uri = v.voiceURI || "";
-  const seleccionada = (uri === vozSeleccionadaURI) ? " selected" : "";
-  return `<option value="${uri.replace(/"/g,'&quot;')}"${seleccionada}>${v.name||"(sin nombre)"} · ${v.lang||""}</option>`;
- }).join("");
- contenedor.innerHTML = `
-  <select id="voiceSelect" aria-label="Seleccionar voz de Katia">
-   <option value="">Automática (recomendada)</option>
-   ${opciones}
-  </select>
-  <button class="action" onclick="probarVozSeleccionada()">🔊 Probar voz</button>
-  <button class="action" onclick="guardarVoz()">💾 Guardar voz</button>
- `;
+ const selector=document.createElement("select");
+ selector.id="voiceSelect";
+ selector.setAttribute("aria-label","Seleccionar voz de Katia");
+ const automatico=document.createElement("option");
+ automatico.value="";
+ automatico.textContent="Automática (recomendada)";
+ selector.appendChild(automatico);
+ vocesDisponibles.forEach(v=>{
+  const opcion=document.createElement("option");
+  opcion.value=String(v.voiceURI||"");
+  opcion.textContent=String(v.name||"(sin nombre)")+" · "+String(v.lang||"");
+  opcion.selected=opcion.value===vozSeleccionadaURI;
+  selector.appendChild(opcion);
+ });
+ const probar=document.createElement("button");
+ probar.type="button";
+ probar.className="action";
+ probar.textContent="🔊 Probar voz";
+ probar.addEventListener("click",probarVozSeleccionada);
+ const guardarBtn=document.createElement("button");
+ guardarBtn.type="button";
+ guardarBtn.className="action";
+ guardarBtn.textContent="💾 Guardar voz";
+ guardarBtn.addEventListener("click",guardarVoz);
+ contenedor.replaceChildren(selector,probar,guardarBtn);
 }
 
 /* CONFIGURACIÓN */
