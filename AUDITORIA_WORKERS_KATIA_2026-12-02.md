@@ -292,3 +292,17 @@ Probar en un preview aislado nombres de Skill, descripciones, publisher, skillId
 - Decidir explícitamente si se desea mostrar un avatar alternativo cuando LivLiv no pueda iniciarse.
 
 **Alcance:** inspección estática de la rama web-quality/phase-1-audit. No se probó la descarga real de cada CDN, no se verificaron hashes remotos y no se ejecutó la app en Android. No se modificó la configuración de producción, el modelo, LivLiv ni ningún Worker.
+
+
+## Punto 3/20: HTTPS y contenido mixto (2026-12-02)
+
+- El sitio utiliza el dominio `*.github.io`. GitHub documenta que los sitios GitHub Pages en dominios `github.io` creados después del 15-06-2016 se sirven automáticamente mediante HTTPS; HTTPS enforcement redirige peticiones HTTP a HTTPS.
+- Se revisó el `index.html` completo de la rama `web-quality/phase-1-audit`: no se encontraron referencias explícitas `http://` (0 coincidencias).
+- La revisión anterior del HTML había identificado recursos externos mediante HTTPS (CDN y GitHub Pages); no se detectó una URL de recurso inseguro en el HTML inspeccionado.
+- No se pudo completar desde este entorno una prueba HTTP→HTTPS contra el sitio desplegado, ni comprobar certificado, cadena TLS, cabeceras HSTS o recursos cargados en tiempo de ejecución. Tampoco se pudo confirmar el estado del ajuste “Enforce HTTPS” en Settings > Pages.
+- Por tanto, **HTTPS en el dominio github.io: compatible/esperado por plataforma; redirección y TLS del despliegue: pendiente de comprobación externa**. No se marca como auditoría TLS completa.
+- No se modificó configuración de Pages, código de producción, Workers ni DNS.
+
+**Prueba manual pendiente:** abrir `http://gio09062009-droid.github.io/katia-ai/` y comprobar que termina en la URL HTTPS; después abrir la versión HTTPS y verificar el candado del navegador. En GitHub: repositorio > Settings > Pages > confirmar “Enforce HTTPS” cuando la opción esté disponible. GitHub indica que los recursos HTTP incrustados generan contenido mixto y deben migrarse a HTTPS.
+
+Fuente oficial: https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https
