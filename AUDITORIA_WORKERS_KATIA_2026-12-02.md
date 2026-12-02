@@ -1,0 +1,73 @@
+# Auditoría de seguridad de Workers — Katia AI
+Fecha: 2026-12-02
+Alcance: inspección estática, en modo lectura, de los Workers desplegados `katia-braine`, `katia-memory`, `katia-visitor` y `katia-skills`, más metadatos de sus bindings. No se modificó ni desplegó ningún Worker. No se consultaron valores de secretos ni datos personales almacenados en D1.
+
+## Resumen
+
+El Worker principal presenta controles importantes: lista de orígenes permitidos, límites de tamaño para el cuerpo JSON, validación de mensajes, rate limiting para chat y tutor, y secretos de proveedores referenciados mediante bindings de tipo secreto. Los endpoints de video también están diseñados para exigir Turnstile, token de sesión y rate limiting; sin embargo, los bindings requeridos para esos controles no aparecen en la configuración inspeccionada, por lo que el código responde de forma cerrada con servicio no disponible en vez de generar videos sin esas protecciones.
+
+Los puntos más importantes pendientes están en privacidad y abuso del Worker de visitantes, y en el ciclo de vida de las sesiones y memorias.
+
+## Hallazgos por Worker
+
+### 1. `katia-braine` — riesgo residual bajo/medio; buena base de controles
+
+- CORS compara el origen recibido con una lista fija y con los orígenes configurados en `ALLOWED_ORIGINS`. Un origen no permitido recibe 403.
+- El cuerpo JSON general tiene un máximo configurado de 300.000 bytes; hay límites más bajos en rutas específicas.
+- El endpoint principal del chat usa `CHAT_RATE_LIMITER` y responde 429 si el límite no permite la solicitud. Si el binding no está disponible, el helper también bloquea la solicitud.
+- Tutor y autenticación privada también aplican rate limiting.
+- Los nombres de las claves de Groq, Gemini, Tavily y otros proveedores se leen desde variables del entorno. En la inspección no se expusieron ni consultaron sus valores.
+- El código de Skills se carga como contexto no confiable y se aplican controles de identidad del dispositivo.
+- No se encontró una clave de proveedor literal en el HTML de Katia durante la auditoría frontend previa.
+
+**Video:** las rutas de video requieren `MAGIC_HOUR_API_KEY`, `TURNSTILE_SECRET_KEY`, `VIDEO_SESSION_SECRET` y `VIDEO_RATE_LIMITER` según la operación. En los bindings inspeccionados no aparecen los tres últimos; por tanto, esas rutas deberían quedar desactivadas con respuesta 503. No recomiendo configurar video hasta confirmar que se desea habilitarlo y probar todos sus controles.
+
+### 2. `katia-memory` — prioridad alta para privacidad y ciclo de vida de datos
+
+- CORS rechaza orígenes distintos al sitio de Katia.
+- Las operaciones de lectura, creación y borrado de memorias requieren una sesión Bearer válida.
+- El token de sesión se almacena como hash en D1, no como token en texto plano.
+- La creación de sesiones tiene un límite de 10 por hora por IP, usando un hash de la IP en la tabla de límites.
+- Las sesiones expiran a los 365 días.
+- El contenido de una memoria está limitado a 4.000 caracteres.
+- El borrado de memorias es lógico: marca `deleted_at`; el Worker no realiza borrado físico ni muestra una política de purga automática.
+- No se encontró una ruta de revocación de sesión expuesta en este Worker, aunque la autenticación sí comprueba `revoked_at`.
+
+**Recomendación:** definir y documentar una retención realista; añadir un mecanismo de purga física y revocación de sesiones antes de presentar el borrado como eliminación definitiva. No cambiar el plazo de 365 días sin revisar primero cómo la app usa esas sesiones.
+
+### 3. `katia-visitor` — prioridad alta
+
+- El endpoint público `POST /api/visit` acepta eventos de entrada, heartbeat y salida.
+- Guarda nombre elegido por el visitante, identificadores de visitante/visita y datos técnicos del dispositivo: modelo, sistema operativo y navegador.
+- La entrada exige `consent=true` y la versión `visitor-privacy-1`.
+- Valida el formato UUID y limita la longitud de varios campos.
+- **No se encontró un límite de tamaño del cuerpo JSON ni rate limiting en este Worker.**
+- **No se encontró una ruta de eliminación de los registros ni una política de retención/purga en el código inspeccionado.**
+- La validación CORS no equivale a autenticación: solicitudes que no envían encabezado Origin no son rechazadas por esa comprobación.
+
+**Recomendación:** antes de seguir recopilando datos, publicar un aviso de privacidad claro; limitar el tamaño de las solicitudes; agregar protección contra abuso; y definir un plazo de retención y un mecanismo real de eliminación. También conviene evaluar si hace falta guardar modelo exacto del dispositivo o si bastan datos técnicos menos detallados.
+
+### 4. `katia-skills` — controles positivos; revisión adicional recomendada
+
+- Usa D1 para el catálogo y el estado de Skills.
+- Las rutas están limitadas a endpoints concretos.
+- Implementa desafío y prueba criptográfica de dispositivo; el sujeto se deriva de la clave pública verificada.
+- Los desafíos tienen expiración y se eliminan los caducados o consumidos antiguos.
+- La carga de Skills tiene límites de tamaño y validación de datos.
+- El Worker principal exige identidad de dispositivo para cargar contexto de Skills.
+
+**Recomendación:** mantener la ejecución de código de Skills deshabilitada y continuar probando importaciones malformadas, referencias GitHub y paquetes grandes en un entorno separado.
+
+## Plan de corrección recomendado
+
+1. **Primero — visitantes:** añadir límite de bytes, rate limiting y retención/eliminación; revisar el aviso de consentimiento.
+2. **Segundo — memoria:** acordar plazo de sesión, revocación y purga física; documentar qué significa realmente “borrar”.
+3. **Tercero — Skills:** pruebas negativas de paquetes y verificación de que ningún contenido importado se ejecuta.
+4. **Cuarto — video:** mantener desactivado hasta configurar Turnstile, secreto de sesión y rate limiter, y validar los endpoints.
+5. **Quinto — frontend:** migrar los handlers inline inseguros a listeners y probar cada función antes de considerar una CSP.
+
+## Limitaciones
+
+Esta es una revisión estática del código desplegado y de los nombres/tipos de bindings. No es una prueba de penetración ni una certificación de seguridad. No se inspeccionaron filas de D1, valores de secretos, logs privados ni configuración de cuenta ajena al alcance. Tampoco se ejecutaron pruebas dinámicas contra los endpoints.
+
+**Estado:** informe de auditoría solamente. Sin cambios de código ni despliegues en producción.
