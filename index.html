@@ -1182,27 +1182,73 @@ function cambiarSeccion(nombre){
 }
 
 /* ========== SKILLS & STORE UI ========== */
+function crearEstadoListaSkills(contenedor,titulo,detalle,accionTexto,accion){
+ const estado=document.createElement("div");
+ estado.className="empty-state";
+ estado.style.gridColumn="1/-1";
+ const encabezado=document.createElement("strong");
+ encabezado.textContent=titulo;
+ const descripcion=document.createElement("p");
+ descripcion.textContent=detalle;
+ estado.append(encabezado,descripcion);
+ if(accionTexto&&typeof accion==="function"){
+  const boton=document.createElement("button");
+  boton.type="button";
+  boton.textContent=accionTexto;
+  boton.addEventListener("click",accion);
+  estado.appendChild(boton);
+ }
+ contenedor.replaceChildren(estado);
+}
+function crearTarjetaSkillBase(){
+ const tarjeta=document.createElement("div");
+ tarjeta.className="skill-card";
+ return tarjeta;
+}
 function renderSkills(){
  const cont=document.getElementById("skillsList");
  if(!cont)return;
- if(remoteSkillsLoading){cont.innerHTML='<div class="empty-state" style="grid-column:1/-1">Conectando con el servidor de Katia Skills…</div>';return;}
- if(remoteSkillsError){cont.innerHTML='<div class="empty-state" style="grid-column:1/-1"><strong>No se pudieron cargar tus Skills</strong>'+skillsEscape(remoteSkillsError)+'<br><button onclick="cargarSkillsRemotas()">Reintentar</button></div>';return;}
+ if(remoteSkillsLoading){crearEstadoListaSkills(cont,"Conectando con Katia Skills…","Estamos cargando tus Skills.");return;}
+ if(remoteSkillsError){crearEstadoListaSkills(cont,"No se pudieron cargar tus Skills",remoteSkillsError,"Reintentar",()=>cargarSkillsRemotas());return;}
  const query=(document.getElementById("skillsSearch")?.value||"").toLowerCase();
  const filter=document.getElementById("skillsFilter")?.value||"all";
- let list=[...installedSkills];
- if(query)list=list.filter(s=>((s.manifest?.name||s.skillId||"")+" "+(s.manifest?.description||"")).toLowerCase().includes(query));
+ let list=Array.isArray(installedSkills)?installedSkills.filter(s=>s&&typeof s==="object"):[];
+ if(query)list=list.filter(s=>String((s.manifest?.name||s.skillId||"")+" "+(s.manifest?.description||"")).toLowerCase().includes(query));
  if(filter==="active")list=list.filter(s=>s.status==="enabled");
  if(filter==="inactive")list=list.filter(s=>s.status!=="enabled");
- if(!list.length){cont.innerHTML='<div class="empty-state" style="grid-column:1/-1"><strong>No tenés Skills instaladas</strong>Explorá Katia Store para instalar habilidades verificadas.</div>';return;}
- cont.innerHTML=list.map(s=>{
-  const m=s.manifest||{},active=s.status==="enabled";
-  const id=skillsEscape(s.skillId);
-  return '<div class="skill-card"><div class="icon">'+skillsIcon(m)+'</div>'+
-   '<h3>'+skillsEscape(m.name||s.skillId)+'</h3>'+
-   '<div class="meta"><span class="badge '+(active?"ok":"warn")+'">'+(active?"Activa":"Desactivada")+'</span> v'+skillsEscape(s.version)+'</div>'+
-   '<div class="desc">'+skillsEscape(m.description||"Sin descripción")+'</div>'+
-   '<div class="actions"><button onclick="cambiarEstadoSkill(\''+id+'\',\''+(active?"disabled":"enabled")+'\')">'+(active?"Desactivar":"Activar")+'</button></div></div>';
- }).join("");
+ if(!list.length){crearEstadoListaSkills(cont,"No tenés Skills instaladas","Explorá Katia Store para instalar habilidades verificadas.");return;}
+ const fragment=document.createDocumentFragment();
+ list.forEach(s=>{
+  const m=s.manifest&&typeof s.manifest==="object"?s.manifest:{};
+  const active=s.status==="enabled";
+  const tarjeta=crearTarjetaSkillBase();
+  const icono=document.createElement("div");
+  icono.className="icon";
+  icono.textContent=skillsIcon(m);
+  const nombre=document.createElement("h3");
+  nombre.textContent=String(m.name||s.skillId||"Skill sin nombre");
+  const meta=document.createElement("div");
+  meta.className="meta";
+  const estado=document.createElement("span");
+  estado.className="badge "+(active?"ok":"warn");
+  estado.textContent=active?"Activa":"Desactivada";
+  const version=document.createElement("span");
+  version.textContent=" v"+String(s.version??"");
+  meta.append(estado,version);
+  const descripcion=document.createElement("div");
+  descripcion.className="desc";
+  descripcion.textContent=String(m.description||"Sin descripción");
+  const acciones=document.createElement("div");
+  acciones.className="actions";
+  const boton=document.createElement("button");
+  boton.type="button";
+  boton.textContent=active?"Desactivar":"Activar";
+  boton.addEventListener("click",()=>cambiarEstadoSkill(s.skillId,active?"disabled":"enabled"));
+  acciones.appendChild(boton);
+  tarjeta.append(icono,nombre,meta,descripcion,acciones);
+  fragment.appendChild(tarjeta);
+ });
+ cont.replaceChildren(fragment);
 }
 function filtrarSkillsLocales(){renderSkills();}
 function toggleSkillLocal(id){cambiarEstadoSkill(id,installedSkills.find(x=>x.skillId===id)?.status==="enabled"?"disabled":"enabled");}
@@ -1210,27 +1256,55 @@ function uninstallSkillLocal(){alert("La desinstalación todavía no está habil
 function renderStore(){
  const cont=document.getElementById("storeGrid");
  if(!cont)return;
- if(storeSkillsLoading){cont.innerHTML='<div class="empty-state" style="grid-column:1/-1">Cargando el catálogo real de Katia Store…</div>';return;}
- if(storeSkillsError){cont.innerHTML='<div class="empty-state" style="grid-column:1/-1"><strong>No se pudo conectar con Katia Store</strong>'+skillsEscape(storeSkillsError)+'<br><button onclick="cargarCatalogoSkills()">Reintentar</button></div>';return;}
+ if(storeSkillsLoading){crearEstadoListaSkills(cont,"Cargando Katia Store…","Estamos consultando el catálogo.");return;}
+ if(storeSkillsError){crearEstadoListaSkills(cont,"No se pudo conectar con Katia Store",storeSkillsError,"Reintentar",()=>cargarCatalogoSkills());return;}
  const q=(document.getElementById("storeSearch")?.value||"").toLowerCase();
  const cat=document.getElementById("storeCategory")?.value||"all";
- let list=[...remoteCatalogSkills];
- if(q)list=list.filter(s=>((s.manifest?.name||s.skillId||"")+" "+(s.manifest?.description||"")+" "+(s.manifest?.publisher?.name||"")).toLowerCase().includes(q));
- if(cat!=="all")list=list.filter(s=>(s.manifest?.categories||[]).includes(cat));
- if(currentStoreSort==="name")list.sort((a,b)=>(a.manifest?.name||a.skillId).localeCompare(b.manifest?.name||b.skillId));
+ let list=Array.isArray(remoteCatalogSkills)?remoteCatalogSkills.filter(s=>s&&typeof s==="object"):[];
+ if(q)list=list.filter(s=>String((s.manifest?.name||s.skillId||"")+" "+(s.manifest?.description||"")+" "+(s.manifest?.publisher?.name||"")).toLowerCase().includes(q));
+ if(cat!=="all")list=list.filter(s=>(Array.isArray(s.manifest?.categories)?s.manifest.categories:[]).includes(cat));
+ if(currentStoreSort==="name")list.sort((a,b)=>String(a.manifest?.name||a.skillId||"").localeCompare(String(b.manifest?.name||b.skillId||"")));
  else list.sort((a,b)=>String(b.registeredAt||"").localeCompare(String(a.registeredAt||"")));
- if(!list.length){cont.innerHTML='<div class="empty-state" style="grid-column:1/-1"><strong>El catálogo todavía está vacío</strong>No hay Skills publicadas aún. Podés importar una desde un repositorio público de GitHub usando el botón de arriba.</div>';return;}
- cont.innerHTML=list.map(s=>{
-  const m=s.manifest||{},id=skillsEscape(s.skillId),version=skillsEscape(s.version);
-  const category=(m.categories||[])[0]||"general";
-  return '<div class="skill-card"><div class="icon">'+skillsIcon(m)+'</div>'+
-   '<h3>'+skillsEscape(m.name||s.skillId)+'</h3>'+
-   '<div class="meta"><span class="badge">'+skillsEscape(category)+'</span> v'+version+'</div>'+
-   '<div class="desc">'+skillsEscape(m.description||"Sin descripción")+'</div>'+
-   '<div class="meta">Por '+skillsEscape(m.publisher?.name||"Publicador no indicado")+'</div>'+
-   '<div class="actions"><button class="primary" onclick="instalarSkill(\''+id+'\',\''+version+'\')">Instalar</button>'+
-   '<button onclick="mostrarDetalleSkill(\''+id+'\',\''+version+'\')">Ver ficha</button></div></div>';
- }).join("");
+ if(!list.length){crearEstadoListaSkills(cont,"El catálogo todavía está vacío","No hay Skills publicadas aún. Podés importar una desde un repositorio público de GitHub usando el botón de arriba.");return;}
+ const fragment=document.createDocumentFragment();
+ list.forEach(s=>{
+  const m=s.manifest&&typeof s.manifest==="object"?s.manifest:{};
+  const tarjeta=crearTarjetaSkillBase();
+  const icono=document.createElement("div");
+  icono.className="icon";
+  icono.textContent=skillsIcon(m);
+  const nombre=document.createElement("h3");
+  nombre.textContent=String(m.name||s.skillId||"Skill sin nombre");
+  const meta=document.createElement("div");
+  meta.className="meta";
+  const badgeCategoria=document.createElement("span");
+  badgeCategoria.className="badge";
+  badgeCategoria.textContent=String((Array.isArray(m.categories)?m.categories[0]:"")||"general");
+  const version=document.createElement("span");
+  version.textContent=" v"+String(s.version??"");
+  meta.append(badgeCategoria,version);
+  const descripcion=document.createElement("div");
+  descripcion.className="desc";
+  descripcion.textContent=String(m.description||"Sin descripción");
+  const autor=document.createElement("div");
+  autor.className="meta";
+  autor.textContent="Por "+String(m.publisher?.name||"Publicador no indicado");
+  const acciones=document.createElement("div");
+  acciones.className="actions";
+  const instalar=document.createElement("button");
+  instalar.type="button";
+  instalar.className="primary";
+  instalar.textContent="Instalar";
+  instalar.addEventListener("click",()=>instalarSkill(s.skillId,s.version));
+  const detalle=document.createElement("button");
+  detalle.type="button";
+  detalle.textContent="Ver ficha";
+  detalle.addEventListener("click",()=>mostrarDetalleSkill(s.skillId,s.version));
+  acciones.append(instalar,detalle);
+  tarjeta.append(icono,nombre,meta,descripcion,autor,acciones);
+  fragment.appendChild(tarjeta);
+ });
+ cont.replaceChildren(fragment);
 }
 function filtrarStore(){renderStore();}
 function setStoreSort(btn){
