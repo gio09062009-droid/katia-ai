@@ -121,3 +121,6 @@ El chat prepara los últimos 20 mensajes y un contexto que puede incorporar hast
 **Prioridades:** verificar y retirar secretos de proveedor del navegador; ofrecer borrado local y remoto comprensible; minimizar el contexto personal enviado; explicar el procesamiento por proveedores externos; solicitar confirmación clara antes del envío de documentos; revisar minimización de metadatos y frecuencia de heartbeat.
 
 **Límites:** análisis estático del frontend, sin captura de tráfico, sin verificación del contenido de la clave Gemini y sin revisión de retención contractual/configurada en los proveedores. No se modificaron código, producción, Workers ni bases de datos.
+
+
+**Aclaración de verificación:** se buscó cada referencia a `STORAGE.apiKey` y `katia_gemini_key_4` en el `index.html` completo de esta rama. La cadena solo aparece en la declaración del objeto `STORAGE`; no se encontró lectura ni escritura de ese campo en el frontend revisado. Por tanto, se clasifica como clave heredada declarada pero aparentemente sin uso en este archivo, no como prueba de que una clave real esté almacenada. Queda pendiente revisar los demás scripts y versiones antiguas antes de eliminar la constante.
