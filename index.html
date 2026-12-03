@@ -584,6 +584,22 @@ footer{color:#806d96}
   </div>
  </div>
 
+ <div class="page-header" style="margin-top:30px">
+  <div><h3>🔌 Plugins</h3><p>Conectores declarativos revisados por Gio Digital</p></div>
+ </div>
+ <div class="notice">🔒 <strong>Modo seguro:</strong> esta versión solo consulta fichas públicas aprobadas. No instala, activa ni ejecuta código de terceros.</div>
+ <div class="search-bar" style="align-items:center">
+  <input id="pluginsApiBase" type="url" inputmode="url" aria-label="URL HTTPS del Worker de Plugins" placeholder="https://tu-worker-de-plugins.workers.dev">
+  <button class="tool-btn" type="button" onclick="guardarPluginsApiBase()">Guardar API</button>
+  <button class="tool-btn" type="button" onclick="cargarCatalogoPlugins()">Actualizar</button>
+ </div>
+ <div class="search-bar">
+  <input id="pluginsStoreSearch" type="search" aria-label="Buscar Plugins" placeholder="Buscar Plugins..." oninput="renderStorePlugins()">
+ </div>
+ <div id="pluginsStoreGrid" class="skills-grid">
+  <div class="empty-state">Cargando catálogo de Plugins...</div>
+ </div>
+
  <div class="notice">
   🧩 <strong>Catálogo en línea:</strong> Se muestran las Skills registradas en el servidor. Las versiones se verifican contra su repositorio y su huella SHA-256.
  </div>
@@ -609,21 +625,7 @@ footer{color:#806d96}
   <!-- Catálogo de Skills -->
  </div>
 
- <div class="page-header" style="margin-top:30px">
-  <div><h3>🔌 Plugins</h3><p>Conectores declarativos revisados por Gio Digital</p></div>
- </div>
- <div class="notice">🔒 <strong>Modo seguro:</strong> esta versión solo consulta fichas públicas aprobadas. No instala, activa ni ejecuta código de terceros.</div>
- <div class="search-bar" style="align-items:center">
-  <input id="pluginsApiBase" type="url" inputmode="url" aria-label="URL HTTPS del Worker de Plugins" placeholder="https://tu-worker-de-plugins.workers.dev">
-  <button class="tool-btn" type="button" onclick="guardarPluginsApiBase()">Guardar API</button>
-  <button class="tool-btn" type="button" onclick="cargarCatalogoPlugins()">Actualizar</button>
- </div>
- <div class="search-bar">
-  <input id="pluginsStoreSearch" type="search" aria-label="Buscar Plugins" placeholder="Buscar Plugins..." oninput="renderStorePlugins()">
- </div>
- <div id="pluginsStoreGrid" class="skills-grid">
-  <div class="empty-state">Cargando catálogo de Plugins...</div>
- </div>
+
 </section>
 
 <!-- ==================== SECCIÓN PERFIL ==================== -->
