@@ -589,7 +589,7 @@ footer{color:#806d96}
  </div>
  <div class="notice">🔒 <strong>Modo seguro:</strong> esta versión solo consulta fichas públicas aprobadas. No instala, activa ni ejecuta código de terceros.</div>
  <div class="search-bar" style="align-items:center">
-  <input id="pluginsApiBase" type="url" inputmode="url" aria-label="URL HTTPS del Worker de Plugins" placeholder="https://tu-worker-de-plugins.workers.dev">
+  <input id="pluginsApiBase" type="url" inputmode="url" aria-label="URL HTTPS del Worker de Plugins" value="https://katia-extensions-skills-api.gio09062009.workers.dev" placeholder="https://tu-worker-de-plugins.workers.dev">
   <button class="tool-btn" type="button" onclick="guardarPluginsApiBase()">Guardar API</button>
   <button class="tool-btn" type="button" onclick="cargarCatalogoPlugins()">Actualizar</button>
  </div>
@@ -1058,9 +1058,9 @@ function renderStorePlugins(){
  if(pluginsStoreLoading){root.append(crearPluginText("div","empty-state","Consultando el catálogo público…"));return;}
  if(pluginsStoreError){const box=crearPluginText("div","empty-state","");box.append(crearPluginText("strong","","No se pudo cargar el catálogo"),document.createTextNode(pluginsStoreError+" "));const retry=document.createElement("button");retry.type="button";retry.textContent="Reintentar";retry.addEventListener("click",()=>cargarCatalogoPlugins());box.append(retry);root.append(box);return;}
  const q=(document.getElementById("pluginsStoreSearch")?.value||"").trim().toLowerCase();
- const list=remoteCatalogPlugins.filter(p=>[p.name,p.description,p.publisher?.displayName].some(v=>String(v||"").toLowerCase().includes(q)));
+ const list=remoteCatalogPlugins.filter(p=>[p.name,p.description,p.repository].some(v=>String(v||"").toLowerCase().includes(q)));
  if(!list.length){root.append(crearPluginText("div","empty-state",q?"No hay Plugins que coincidan con la búsqueda.":"Todavía no hay Plugins aprobados en el catálogo."));return;}
- for(const p of list){const card=crearPluginText("article","skill-card","");card.append(crearPluginText("div","icon","🔌"),crearPluginText("h3","",p.name||p.pluginId||"Plugin"));card.append(crearPluginText("div","meta","v"+(p.version||"—")+" · "+(p.publisher?.displayName||"Publicador desconocido")));card.append(crearPluginText("div","desc",p.description||"Sin descripción disponible."));card.append(crearPluginText("div","meta","Permisos declarados: "+(p.permissions.join(", ")||"Ninguno")));card.append(crearPluginText("div","meta","Publicado: "+(p.publishedAt||"Fecha no disponible")));const actions=document.createElement("div");actions.className="actions";const detail=document.createElement("button");detail.type="button";detail.textContent="Ver ficha";detail.addEventListener("click",()=>mostrarDetallePlugin(p.pluginId));actions.append(detail);card.append(actions);root.append(card);}
+ for(const p of list){const card=crearPluginText("article","skill-card","");card.append(crearPluginText("div","icon","🔌"),crearPluginText("h3","",p.name||p.pluginId||"Plugin"));card.append(crearPluginText("div","meta","v"+(p.version||"—")+" · "+(p.repository||"Repositorio no indicado")));card.append(crearPluginText("div","desc",p.description||"Sin descripción disponible."));card.append(crearPluginText("div","meta","Permisos declarados: "+(p.permissions.join(", ")||"Ninguno")));card.append(crearPluginText("div","meta","Publicado: "+(p.publishedAt||"Fecha no disponible")));const actions=document.createElement("div");actions.className="actions";const detail=document.createElement("button");detail.type="button";detail.textContent="Ver ficha";detail.addEventListener("click",()=>mostrarDetallePlugin(p.pluginId));actions.append(detail);card.append(actions);root.append(card);}
 }
 async function cargarCatalogoPlugins(){
  if(pluginsStoreLoading)return;const base=obtenerPluginsApiBase();
@@ -1068,8 +1068,8 @@ async function cargarCatalogoPlugins(){
  let parsed;try{parsed=new URL(base);}catch{pluginsStoreError="La URL guardada no es válida.";renderStorePlugins();return;}
  if(parsed.protocol!=="https:"||parsed.origin!==base){pluginsStoreError="La conexión requiere un origen HTTPS válido.";renderStorePlugins();return;}
  pluginsStoreLoading=true;pluginsStoreError="";renderStorePlugins();
- try{const response=await fetch(new URL("/v1/catalog?limit=50&offset=0",parsed),{method:"GET",cache:"no-store",headers:{Accept:"application/json"}});let body={};try{body=await response.json();}catch{}if(!response.ok)throw new Error(body?.error?.message||("El Worker respondió HTTP "+response.status));if(!Array.isArray(body.data))throw new Error("La respuesta del catálogo no tiene el formato esperado.");
- remoteCatalogPlugins=body.data.filter(x=>x&&typeof x==="object").map(x=>({pluginId:String(x.pluginId||""),version:String(x.version||""),name:String(x.name||""),description:String(x.description||""),publisher:x.publisher&&typeof x.publisher==="object"?{displayName:String(x.publisher.displayName||"")}:{displayName:""},permissions:Array.isArray(x.permissions)?x.permissions.filter(v=>typeof v==="string"):[],actions:Array.isArray(x.actions)?x.actions:[],publishedAt:String(x.publishedAt||"")}));}
+ try{const response=await fetch(new URL("/api/plugins/catalog",parsed),{method:"GET",cache:"no-store",headers:{Accept:"application/json"}});let body={};try{body=await response.json();}catch{}if(!response.ok)throw new Error(body?.error?.message||("El Worker respondió HTTP "+response.status));if(body.ok!==true||!Array.isArray(body.plugins))throw new Error(body?.error||"La respuesta del catálogo no tiene el formato esperado.");
+ remoteCatalogPlugins=body.plugins.filter(x=>x&&typeof x==="object").map(x=>{const m=x.manifest&&typeof x.manifest==="object"?x.manifest:{};return {pluginId:String(x.id||m.id||""),version:String(x.version||m.version||""),name:String(x.name||m.name||""),description:String(m.description||""),repository:String(x.repository||""),commitSha:String(x.commit_sha||""),permissions:Array.isArray(m.permissions)?m.permissions.filter(v=>typeof v==="string"):[],actions:Array.isArray(m.actions)?m.actions:[],publishedAt:String(x.approved_at||"")};});}
  catch(error){remoteCatalogPlugins=[];pluginsStoreError=error?.message||"No se pudo conectar con el Worker de Plugins.";}
  finally{pluginsStoreLoading=false;renderStorePlugins();}
 }
