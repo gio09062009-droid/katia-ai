@@ -463,6 +463,19 @@ footer{color:#806d96}
 .skip-link{position:absolute;z-index:10000;top:8px;left:8px;transform:translateY(-160%);padding:10px 14px;border:2px solid #f0abfc;border-radius:10px;background:#2e1644;color:#fff;font-weight:700;text-decoration:none}
 .skip-link:focus,.skip-link:focus-visible{transform:translateY(0);outline:3px solid #fff;outline-offset:3px}
 
+
+/* ===== PLUGINS NATIVOS DE KATIA · PRIMERA PRUEBA ===== */
+.plugin-dialog{width:min(520px,calc(100% - 24px));max-height:85vh;overflow:auto;margin:auto;border:1px solid #d8b4fe;border-radius:18px;padding:20px;background:#fff;color:#302044;box-shadow:0 20px 70px #2e164455}
+.plugin-dialog::backdrop{background:#170b24bb;backdrop-filter:blur(4px)}
+.plugin-dialog h3{margin:0 0 8px;color:#5b2b83}.plugin-dialog p{font-size:13px;line-height:1.5;color:#806d96}
+.plugin-permission{display:flex;align-items:flex-start;gap:10px;padding:11px;border:1px solid #e4d4f5;border-radius:11px;margin:8px 0;background:#faf7ff}
+.plugin-permission input{margin-top:3px;accent-color:#9333ea}.plugin-permission strong{display:block;font-size:12px;color:#4b2b68}.plugin-permission small{display:block;font-size:11px;color:#806d96;line-height:1.4;margin-top:3px}
+.plugin-dialog .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.plugin-dialog .actions button{border:1px solid #d8b4fe;border-radius:10px;padding:10px 13px;background:#fff;color:#5b2b83}.plugin-dialog .actions .primary{background:linear-gradient(135deg,#9333ea,#6b21a8);color:#fff;border:0}
+.plugin-weather-controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.plugin-weather-controls input{flex:1;min-width:120px;padding:11px;border:1px solid #d9b9ff;border-radius:10px;background:#fff;color:#302044}
+.plugin-weather-controls button{border:1px solid #d9b9ff;border-radius:10px;padding:10px 12px;background:#fff;color:#613c82;font-size:12px}
+.plugin-weather-controls button.primary{background:linear-gradient(135deg,#9333ea,#6b21a8);color:#fff;border:0}
+.plugin-weather-output{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:11px;background:#f7f0ff;color:#4b2b68;font-size:12px;line-height:1.6;min-height:42px}
+#pluginWeatherPanel[hidden]{display:none!important}
 </style>
   <link rel="stylesheet" href="assets/katia-enhancements.css?v=5">
 </head>
@@ -572,7 +585,22 @@ footer{color:#806d96}
  <div class="page-header" style="margin-top:28px">
   <div><h3>🔌 Mis Plugins</h3><p>Plugins instalados en este dispositivo</p></div>
  </div>
- <div id="pluginsInstalledList" class="notice">🔒 La instalación y activación de Plugins todavía no están habilitadas. En esta etapa solo podés explorar el catálogo público; no se ejecuta código externo.</div>
+ <div id="pluginNotice" class="notice" role="status" aria-live="polite">Los Plugins se instalan desactivados y requieren tu consentimiento.</div>
+  <div id="pluginsInstalledList" class="skills-grid"><div class="empty-state">Cargando tus Plugins instalados…</div></div>
+  <div id="pluginWeatherPanel" class="notice" hidden>
+   <h3 style="margin:0 0 6px">🌦️ Probar Katia Weather</h3>
+   <p>La ubicación solo se consulta cuando tocás el botón. También podés escribir coordenadas manualmente.</p>
+   <div class="plugin-weather-controls">
+    <input id="weatherLatitude" type="number" step="any" min="-90" max="90" aria-label="Latitud" placeholder="Latitud">
+    <input id="weatherLongitude" type="number" step="any" min="-180" max="180" aria-label="Longitud" placeholder="Longitud">
+    <button type="button" id="weatherUseLocation">📍 Usar mi ubicación</button>
+   </div>
+   <div class="plugin-weather-controls">
+    <button type="button" class="primary" id="weatherCurrentBtn">Consultar ahora</button>
+    <button type="button" id="weatherForecastBtn">Pronóstico de 3 días</button>
+   </div>
+   <div id="weatherResult" class="plugin-weather-output" role="status" aria-live="polite">Elegí o confirmá una ubicación para probar el conector.</div>
+  </div>
 </section>
 
 <!-- ==================== SECCIÓN STORE ==================== -->
@@ -587,7 +615,7 @@ footer{color:#806d96}
  <div class="page-header" style="margin-top:30px">
   <div><h3>🔌 Plugins</h3><p>Conectores declarativos revisados por Gio Digital</p></div>
  </div>
- <div class="notice">🔒 <strong>Modo seguro:</strong> esta versión solo consulta fichas públicas aprobadas. No instala, activa ni ejecuta código de terceros.</div>
+ <div class="notice">🛡️ <strong>Modo seguro:</strong> instalá solo Plugins aprobados. Cada permiso requiere tu consentimiento; se instalan desactivados y solo los conectores oficiales del servidor pueden ejecutar acciones.</div>
  <div class="search-bar" style="align-items:center">
   <input id="pluginsApiBase" type="url" inputmode="url" aria-label="URL HTTPS del Worker de Plugins" value="https://katia-extensions-skills-api.gio09062009.workers.dev" placeholder="https://tu-worker-de-plugins.workers.dev">
   <button class="tool-btn" type="button" onclick="guardarPluginsApiBase()">Guardar API</button>
@@ -599,6 +627,16 @@ footer{color:#806d96}
  <div id="pluginsStoreGrid" class="skills-grid">
   <div class="empty-state">Cargando catálogo de Plugins...</div>
  </div>
+  <dialog id="pluginConsentDialog" class="plugin-dialog" aria-labelledby="pluginConsentTitle">
+   <h3 id="pluginConsentTitle">Revisar permisos del Plugin</h3>
+   <p id="pluginConsentPlugin"></p>
+   <p>Los permisos comienzan sin seleccionar. Concedé únicamente los que necesitás; el Plugin se instalará desactivado.</p>
+   <div id="pluginConsentList"></div>
+   <div class="actions">
+    <button type="button" id="pluginConsentCancel">Cancelar</button>
+    <button type="button" class="primary" id="pluginConsentConfirm">Instalar desactivado</button>
+   </div>
+  </dialog>
 
  <div class="notice">
   🧩 <strong>Catálogo en línea:</strong> Se muestran las Skills registradas en el servidor. Las versiones se verifican contra su repositorio y su huella SHA-256.
@@ -1247,7 +1285,7 @@ function cambiarSeccion(nombre){
  if(sec) sec.classList.add("active");
  if(btn) btn.classList.add("active");
 
- if(nombre==="skills"){renderSkills();cargarSkillsRemotas();}
+ if(nombre==="skills"){renderSkills();cargarSkillsRemotas();cargarCatalogoPlugins();}
  if(nombre==="store"){renderStore();cargarCatalogoSkills();const field=document.getElementById("pluginsApiBase");if(field&&!field.value)field.value=localStorage.getItem(PLUGINS_API_STORAGE_KEY)||"";cargarCatalogoPlugins();}
  if(nombre==="profile") actualizarPerfil();
  if(nombre==="config") renderConfigInline();
