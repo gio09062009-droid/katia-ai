@@ -626,8 +626,14 @@ footer{color:#806d96}
   <p>Pegá el enlace de un repositorio público que incluya <code>katia.plugin.json</code> y un archivo de instrucciones declarativas .md o .txt. Katia analizará una versión fijada por commit y la enviará a revisión.</p>
   <label for="pluginGithubRepository">Repositorio de GitHub</label>
   <input id="pluginGithubRepository" type="url" inputmode="url" autocomplete="url" placeholder="https://github.com/usuario/mi-plugin" aria-label="URL del repositorio de GitHub" style="width:100%;margin:6px 0 10px">
-  <label for="pluginGithubBranch">Rama (opcional)</label>
-  <input id="pluginGithubBranch" type="text" maxlength="200" placeholder="Vacío = rama predeterminada" aria-label="Rama del repositorio" style="width:100%;margin:6px 0 10px">
+  <details style="margin:8px 0 12px">
+   <summary style="cursor:pointer;font-weight:600;padding:8px 0">⚙️ Opciones avanzadas</summary>
+   <div style="padding:8px 0 2px">
+    <label for="pluginGithubBranch">Rama de GitHub (opcional)</label>
+    <input id="pluginGithubBranch" type="text" maxlength="200" placeholder="Vacío = rama predeterminada" aria-label="Rama del repositorio" style="width:100%;margin:6px 0 4px">
+    <small style="display:block;opacity:.8">Normalmente no hace falta cambiarla. Si la dejás vacía, Katia usa la rama predeterminada.</small>
+   </div>
+  </details>
   <button class="tool-btn primary" id="pluginGithubSubmit" type="button" onclick="enviarPluginDesdeGitHub()">🔎 Analizar y enviar a revisión</button>
   <div id="pluginGithubStatus" role="status" aria-live="polite" style="margin-top:10px;font-size:13px">Los Plugins importados quedan pendientes de revisión; este paso no los instala ni los activa.</div>
  </div>
