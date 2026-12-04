@@ -1132,7 +1132,7 @@ async function enviarPluginDesdeGitHub(){
   if(!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/.test(repository)||repository.endsWith(".git"))throw new Error("El enlace del repositorio no tiene un formato válido.");
  }catch(error){status.textContent=error.message||"Revisá el enlace de GitHub.";return;}
  const branch=(branchInput?.value||"").trim();
- if(branch.length>200||branch.startsWith("/")||branch.endsWith("/")||branch.includes("..")||branch.includes("@{")||/[\u0000-\u0020~^:?*\\\[\]]/.test(branch)||branch.split("/").some(part=>!part||part.startsWith(".")||part.endsWith(".")||part.endsWith(".lock"))){status.textContent="El nombre de la rama no es válido.";return;}
+ if(branch&&(branch.length>200||branch.startsWith("/")||branch.endsWith("/")||branch.includes("..")||branch.includes("@{")||/[\u0000-\u0020~^:?*\\\[\]]/.test(branch)||branch.split("/").some(part=>!part||part.startsWith(".")||part.endsWith(".")||part.endsWith(".lock")))){status.textContent="El nombre de la rama no es válido.";return;}
  button.disabled=true;
  status.textContent="Consultando GitHub, validando el manifiesto y fijando el commit…";
  try{
