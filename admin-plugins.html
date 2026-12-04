@@ -99,7 +99,8 @@ async function load(){
       } else if(item.reviewer_note){card.append(node("p","Nota: "+item.reviewer_note,"muted"));}
       root.append(card);
     }
-  }catch(error){message(error.message,true);showEmpty("No se pudo cargar la lista. Revisá el token y volvé a intentar.");}
+    return true;
+  }catch(error){message(error.message,true);showEmpty("No se pudo cargar la lista. Revisá el token y volvé a intentar.");return false;}
   finally{$("refresh").disabled=false;}
 }
 async function review(id,decision,note,approve,reject){
@@ -117,8 +118,9 @@ $("connect").addEventListener("click",async()=>{
   if(token.length<32){message("El token parece incompleto.",true);return;}
   adminToken=token; $("token").value="";
   message("Verificando acceso…");
-  try{await load();message("Acceso administrativo verificado.");}
-  catch(error){adminToken="";message(error.message,true);}
+  const ok=await load();
+  if(ok) message("Acceso administrativo verificado.");
+  else adminToken="";
 });
 $("disconnect").addEventListener("click",()=>{adminToken="";$("token").value="";showEmpty("Conectate para consultar los envíos.");message("Sesión administrativa cerrada.");});
 $("refresh").addEventListener("click",load);
