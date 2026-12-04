@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://katia-extensions-skills-api.gio09062009.workers.dev; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'">
+<title>Katia · Revisión de Plugins</title>
+<style>
+:root{color-scheme:dark;--bg:#100d1c;--panel:#1b1530;--line:#40345e;--text:#f4efff;--muted:#b7aacd;--accent:#b99aff;--good:#70d6a2;--bad:#ff8b9b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#24183e 0,#100d1c 48%);color:var(--text);font:15px/1.5 system-ui,sans-serif;padding:22px 14px 48px}
+main{max-width:850px;margin:auto}h1{font-size:clamp(24px,5vw,34px);margin:0 0 6px}h2{font-size:18px;margin:0 0 10px}.muted,small{color:var(--muted)}.panel,.submission{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+label{display:block;font-weight:600;margin:10px 0 5px}input,select,textarea{width:100%;background:#100d1c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+textarea{min-height:76px;resize:vertical}button{border:0;border-radius:10px;padding:11px 14px;font:600 14px system-ui;cursor:pointer;min-height:44px;background:#7351a8;color:white}button.secondary{background:#34294b;border:1px solid var(--line)}button.reject{background:#873c50}button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--accent);font-size:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#100d1c;border:1px solid var(--line);padding:12px;border-radius:10px;max-height:300px;overflow:auto;font-size:12px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--accent);font-weight:600}a{color:var(--accent);overflow-wrap:anywhere}
+#message{margin-top:10px;min-height:24px}.warning{border-left:3px solid var(--accent);padding-left:10px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>💜 Revisión de Plugins</h1>
+<p class="muted">Panel administrativo de Katia. Solo revisa envíos; no ejecuta código descargado.</p>
+</header>
+<section class="panel">
+<h2>Acceso administrativo</h2>
+<p class="muted warning">El token se mantiene únicamente en la memoria de esta pestaña. No se guarda en el navegador ni en GitHub. No lo compartas ni lo pegues en chats.</p>
+<label for="token">ADMIN_TOKEN de Cloudflare</label>
+<input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Pegá tu token administrativo">
+<div class="actions">
+<button id="connect">Conectar y cargar envíos</button>
+<button id="disconnect" class="secondary" type="button">Desconectar</button>
+</div>
+<div id="message" role="status" aria-live="polite" class="muted"></div>
+</section>
+<section class="panel">
+<div class="row">
+<div><h2>Envíos</h2><p class="muted">La lista muestra hasta 50 registros por estado.</p></div>
+<div>
+<label for="status">Estado</label>
+<select id="status"><option value="pending_review">Pendientes de revisión</option><option value="approved">Aprobados</option><option value="rejected">Rechazados</option></select>
+</div>
+</div>
+<button id="refresh" class="secondary" type="button">Actualizar lista</button>
+<div id="submissions"><p class="muted">Conectate para consultar los envíos.</p></div>
+</section>
+</main>
+<script>
+(() => {
+"use strict";
+const API = "https://katia-extensions-skills-api.gio09062009.workers.dev";
+let adminToken = "";
+const $ = id => document.getElementById(id);
+const message = (text, bad=false) => { $("message").textContent=text; $("message").style.color=bad?"#ff8b9b":"#b7aacd"; };
+const node = (tag, text, cls) => { const n=document.createElement(tag); if(text!==undefined)n.textContent=String(text); if(cls)n.className=cls; return n; };
+async function api(path, options={}) {
+  const response = await fetch(API+path, {
+    method: options.method || "GET",
+    cache: "no-store",
+    headers: {"Accept":"application/json","Authorization":"Bearer "+adminToken,...(options.body?{"Content-Type":"application/json"}:{})},
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  let data={}; try { data=await response.json(); } catch {}
+  if(!response.ok || !data.ok) throw new Error(data.error || "Error HTTP "+response.status);
+  return data;
+}
+function showEmpty(text){$("submissions").replaceChildren(node("p",text,"muted"));}
+async function load(){
+  if(!adminToken){showEmpty("Conectate para consultar los envíos.");return;}
+  $("refresh").disabled=true;
+  try{
+    const state=$("status").value;
+    const data=await api("/api/admin/plugin-submissions?status="+encodeURIComponent(state));
+    const root=$("submissions"); root.replaceChildren();
+    if(!Array.isArray(data.submissions)||!data.submissions.length){showEmpty("No hay envíos en este estado.");return;}
+    for(const item of data.submissions){
+      const card=node("article",undefined,"submission");
+      const top=node("div"); top.append(node("h2",item.plugin_name||item.plugin_id||"Plugin"));
+      top.append(node("span", "v"+(item.plugin_version||"—")+" · "+(item.status||"sin estado"),"pill"));
+      card.append(top);
+      card.append(node("p","ID: "+(item.plugin_id||"—")+"\nRepositorio: "+(item.repository||"—")+"\nRama: "+(item.branch||"(predeterminada)")+"\nCommit: "+(item.commit_sha||"—"),"muted"));
+      if(item.repository){
+        const link=node("a","Abrir repositorio"); link.href="https://github.com/"+item.repository; link.target="_blank"; link.rel="noopener noreferrer"; card.append(link);
+      }
+      const details=node("details"); details.append(node("summary","Ver manifiesto e instrucciones"));
+      details.append(node("h3","Manifiesto")); details.append(node("pre",JSON.stringify(item.manifest_json?JSON.parse(item.manifest_json):{},null,2)));
+      details.append(node("h3","Instrucciones declarativas")); details.append(node("pre",item.instructions_text||"Sin instrucciones."));
+      card.append(details);
+      if(state==="pending_review"){
+        const noteLabel=node("label","Nota de revisión"); const note=node("textarea"); note.placeholder="Motivo del rechazo o comentario de aprobación (opcional para aprobar).";
+        card.append(noteLabel,note);
+        const actions=node("div",undefined,"actions");
+        const approve=node("button","Aprobar"); const reject=node("button","Rechazar","reject");
+        approve.addEventListener("click",()=>review(item.id,"approved",note.value,approve,reject));
+        reject.addEventListener("click",()=>review(item.id,"rejected",note.value,approve,reject));
+        actions.append(approve,reject); card.append(actions);
+      } else if(item.reviewer_note){card.append(node("p","Nota: "+item.reviewer_note,"muted"));}
+      root.append(card);
+    }
+    return true;
+  }catch(error){message(error.message,true);showEmpty("No se pudo cargar la lista. Revisá el token y volvé a intentar.");return false;}
+  finally{$("refresh").disabled=false;}
+}
+async function review(id,decision,note,approve,reject){
+  if(decision==="rejected"&&!note.trim()){message("Para rechazar, escribí el motivo en la nota.",true);return;}
+  if(!confirm(decision==="approved"?"¿Aprobar este Plugin?":"¿Rechazar este Plugin?"))return;
+  approve.disabled=true;reject.disabled=true;
+  try{
+    await api("/api/admin/plugin-submissions/"+encodeURIComponent(id),{method:"PATCH",body:{decision,note}});
+    message(decision==="approved"?"Plugin aprobado.":"Plugin rechazado.");
+    await load();
+  }catch(error){message(error.message,true);approve.disabled=false;reject.disabled=false;}
+}
+$("connect").addEventListener("click",async()=>{
+  const token=$("token").value.trim();
+  if(token.length<32){message("El token parece incompleto.",true);return;}
+  adminToken=token; $("token").value="";
+  message("Verificando acceso…");
+  const ok=await load();
+  if(ok) message("Acceso administrativo verificado.");
+  else adminToken="";
+});
+$("disconnect").addEventListener("click",()=>{adminToken="";$("token").value="";showEmpty("Conectate para consultar los envíos.");message("Sesión administrativa cerrada.");});
+$("refresh").addEventListener("click",load);
+$("status").addEventListener("change",load);
+window.addEventListener("pagehide",()=>{adminToken="";});
+})();
+</script>
+</body>
+</html>
