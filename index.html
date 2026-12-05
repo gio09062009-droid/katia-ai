@@ -1765,12 +1765,10 @@ async function enviarMensaje(){
   input.disabled=false;
   boton.disabled=false;
   mic.disabled=false;
-  if(entradaPorMicrofono){entradaPorMicrofono=false;}else{input.focus({preventScroll:true});}
+  if(entradaPorMicrofono){entradaPorMicrofono=false;}else if(window.innerWidth>760){input.focus({preventScroll:true});}
  }
 }
 
-document.getElementById("userInput").addEventListener("focus",()=>{if(window.innerWidth<=760)document.body.classList.add("katia-writing");});
-document.getElementById("userInput").addEventListener("blur",()=>document.body.classList.remove("katia-writing"));
 document.getElementById("userInput").addEventListener("keydown",e=>{
  if(e.key==="Enter")enviarMensaje();
 });
