@@ -169,3 +169,25 @@ body.katia-dark .katia-sidebar-toggle{background:#21152f;color:#f3eaff;border-co
  .nav-btn{min-width:0;padding:6px 2px;font-size:9px;gap:2px}
  .nav-btn span{font-size:17px}
 }
+
+
+/* ===== RESTAURAR SCROLL EN LAS DEMÁS SECCIONES MÓVILES ===== */
+@media(max-width:760px){
+ html:not(:has(#section-chat.active)){
+  height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto
+ }
+ body:not(:has(#section-chat.active)){
+  height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto
+ }
+ body:not(:has(#section-chat.active)) .app{
+  height:auto;min-height:100dvh;overflow:visible;
+  padding:8px 10px 90px
+ }
+ html:has(#section-chat.active),body:has(#section-chat.active){
+  height:100%;overflow:hidden
+ }
+ body:has(#section-chat.active) .app{
+  height:100dvh;min-height:0;overflow:hidden;
+  padding:8px 10px 76px
+ }
+}
