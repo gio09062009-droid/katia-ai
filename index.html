@@ -489,8 +489,8 @@ footer{color:#806d96}
   <form id="visitorForm">
    <label for="visitorName">Tu nombre</label>
    <input id="visitorName" name="name" type="text" maxlength="60" minlength="2" autocomplete="name" placeholder="Escribí tu nombre" required>
-   <label class="visitor-consent"><input id="visitorConsent" type="checkbox" required><span>Acepto que Katia guarde el nombre que escribo, la fecha y hora de entrada y salida, y datos técnicos básicos del navegador/dispositivo. Esta información será visible únicamente para la administración de Katia.</span></label>
-   <p class="visitor-privacy">El nombre ingresado no se verifica como identidad real. El modelo exacto del dispositivo puede no estar disponible. La hora de salida puede ser aproximada si se pierde la conexión.</p>
+   <label class="visitor-consent"><input id="visitorConsent" type="checkbox" required><span>Acepto que Katia guarde el nombre que escribo, la fecha y hora de entrada y salida, y datos generales del sistema operativo y navegador. No se recopila el modelo exacto del dispositivo.</span></label>
+   <p class="visitor-privacy">El nombre ingresado no se verifica como identidad real. El sistema operativo y el navegador se registran a nivel general, sin modelo exacto ni versión completa. La hora de salida puede ser aproximada si se pierde la conexión.</p>
    <button id="visitorEnter" type="submit" disabled>Entrar a Katia ✨</button>
    <div id="visitorError" class="visitor-error" role="status"></div>
   </form>
@@ -2386,7 +2386,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   <script src="assets/katia-enhancements-v3.js"></script>
   <script src="assets/katia-emotions.js?v=6"></script>
   <script src="assets/katia-voice.js?v=2"></script>
-  <script type="module" src="assets/katia-livliv.js?v=3"></script>
+  <script type="module" src="assets/katia-livliv.js?v=4"></script>
 
 <script>
 /* ===== VISITOR LOG · Katia AI ===== */
@@ -2397,15 +2397,14 @@ document.addEventListener("DOMContentLoaded",()=>{
  const $ = id => document.getElementById(id);
  const makeId = () => (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)}));
  async function deviceInfo(){
-  let model="", os="", browser="", ua=navigator.userAgent||"";
+  let os="", browser="", ua=navigator.userAgent||"";
   try{
    if(navigator.userAgentData){
-    const d=await navigator.userAgentData.getHighEntropyValues(["model","platform","platformVersion","fullVersionList"]);
-    model=d.model||"";
-    os=[d.platform,d.platformVersion].filter(Boolean).join(" ");
-    const brands=d.fullVersionList||navigator.userAgentData.brands||[];
+    const d=navigator.userAgentData;
+    os=d.platform||"";
+    const brands=d.brands||[];
     const preferred=brands.find(x=>/Google Chrome|Microsoft Edge|Opera/i.test(x.brand))||brands.find(x=>/Chrom/i.test(x.brand))||brands[0];
-    browser=preferred?preferred.brand+" "+preferred.version:"";
+    browser=preferred?preferred.brand:"";
    }
   }catch(e){}
   if(!os){
@@ -2415,15 +2414,11 @@ document.addEventListener("DOMContentLoaded",()=>{
    else if(/Mac OS X/i.test(ua))os="macOS";
    else if(/Linux/i.test(ua))os="Linux";
   }
-  if(!model&&/Android/i.test(ua)){
-   const m=ua.match(/Android[^;)]*;\s*([^;)]+)(?: Build|\))/i);
-   if(m)model=m[1].trim();
-  }
   if(!browser){
-   const m=ua.match(/(Edg|OPR|Chrome|Firefox|Version|Safari)\/([\d.]+)/);
-   if(m)browser=(m[1]==="Edg"?"Edge":m[1]==="OPR"?"Opera":m[1])+" "+m[2];
+   const m=ua.match(/(Edg|OPR|Chrome|Firefox|Version|Safari)\//);
+   if(m)browser=m[1]==="Edg"?"Edge":m[1]==="OPR"?"Opera":m[1];
   }
-  return {deviceModel:model||"No disponible",operatingSystem:os||"No disponible",browser:browser||"No disponible"};
+  return {deviceModel:"No recopilado",operatingSystem:os||"No disponible",browser:browser||"No disponible"};
  }
  async function sendEvent(event){
   if(!visitState)return;

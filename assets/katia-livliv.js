@@ -1,74 +1,23 @@
 /* Katia AI · Avatar 2.5D con LivLiv Player
-   El modelo .livliv se guarda localmente en IndexedDB; no se sube a servidores.
-   El avatar clásico queda como respaldo.
+   El modelo se carga desde el repositorio público y puede reutilizar la caché HTTP del navegador.
+   El avatar clásico permanece visible como respaldo si WebGL2 o LivLiv fallan.
 */
 (() => {
   "use strict";
   const PLAYER_URL = "https://cdn.jsdelivr.net/npm/@livliv-dev/player@0.6.1/dist/index.js";
-  const DB_NAME = "katia-avatar-livliv-v1";
-  const STORE_NAME = "models";
-  const MODEL_KEY = "katia-main";
   const MODEL_URL = "https://raw.githubusercontent.com/gio09062009-droid/katia-ai/main/1202-efce68.livliv";
   let player = null;
   let playerModule = null;
   let talking = false;
   let loadBusy = false;
   let talkDriver = null;
+  let modelExpressions = [];
 
   const $ = (id) => document.getElementById(id);
   const status = (message) => {
     const node = $("katiaLivLivStatus");
     if (node) node.textContent = message;
   };
-
-  function openDb() {
-    return new Promise((resolve, reject) => {
-      if (!("indexedDB" in window)) return reject(new Error("Este navegador no permite guardar el modelo localmente."));
-      const request = indexedDB.open(DB_NAME, 1);
-      request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains(STORE_NAME)) request.result.createObjectStore(STORE_NAME);
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error("No se pudo abrir el almacenamiento local."));
-    });
-  }
-
-  async function storeModel(blob) {
-    const db = await openDb();
-    try {
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put(blob, MODEL_KEY);
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error || new Error("No se pudo guardar el modelo."));
-        tx.onabort = () => reject(tx.error || new Error("No se pudo guardar el modelo."));
-      });
-    } finally { db.close(); }
-  }
-
-  async function readModel() {
-    const db = await openDb();
-    try {
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readonly");
-        const request = tx.objectStore(STORE_NAME).get(MODEL_KEY);
-        request.onsuccess = () => resolve(request.result || null);
-        request.onerror = () => reject(request.error || new Error("No se pudo recuperar el modelo."));
-      });
-    } finally { db.close(); }
-  }
-
-  async function removeStoredModel() {
-    const db = await openDb();
-    try {
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).delete(MODEL_KEY);
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error || new Error("No se pudo borrar el modelo local."));
-      });
-    } finally { db.close(); }
-  }
 
   function addStyle() {
     if ($("katiaLivLivStyle")) return;
@@ -77,7 +26,7 @@
     style.textContent = `
       .katia-avatar-wrap.katia-livliv-ready{width:min(280px,78vw);height:320px;animation:none}
       .katia-avatar-wrap.katia-livliv-ready:before{inset:5px -7px}
-      #katiaLivLivCanvas{display:block;position:absolute;inset:0;margin:auto;width:100%;height:100%;max-width:100%;background:transparent;touch-action:pan-y;opacity:1;z-index:1}
+      #katiaLivLivCanvas{display:block;position:absolute;inset:0;margin:auto;width:100%;height:100%;max-width:100%;background:transparent;touch-action:pan-y;opacity:0;transition:opacity .2s ease;z-index:1}
       #katiaLivLivCanvas[hidden]{display:none}
       .katia-livliv-panel{width:min(100%,420px);margin:12px auto 2px;padding:12px;border:1px solid #d9b9ff;border-radius:16px;background:linear-gradient(145deg,#fff,#f7efff);box-shadow:0 8px 22px #8b5cf31a;color:#4a2b65}
       .katia-livliv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -104,11 +53,22 @@
     wrap.appendChild(canvas);
     const oldAvatar = $("katiaAvatar");
     if (oldAvatar) {
-      oldAvatar.hidden = true;
-      oldAvatar.style.setProperty("display", "none", "important");
+      oldAvatar.hidden = false;
+      oldAvatar.style.setProperty("display", "block", "important");
     }
+    canvas.hidden = false;
     wrap.style.backgroundImage = "none";
     wrap.classList.add("katia-livliv-ready");
+
+    if (!$("katiaLivLivStatus")) {
+      const statusNode = document.createElement("p");
+      statusNode.id = "katiaLivLivStatus";
+      statusNode.className = "katia-livliv-status";
+      statusNode.setAttribute("role", "status");
+      statusNode.setAttribute("aria-live", "polite");
+      statusNode.textContent = "Preparando el avatar 2.5D...";
+      wrap.insertAdjacentElement("afterend", statusNode);
+    }
   }
 
   async function ensurePlayer() {
@@ -128,9 +88,13 @@
     player.onContextLost = () => {
       status("El teléfono liberó memoria gráfica. Volvé a cargar el avatar para recuperarlo.");
       canvas.hidden = true;
+      canvas.style.opacity = "0";
       document.querySelector(".katia-avatar-wrap")?.classList.remove("katia-livliv-ready");
       const fallback = $("katiaAvatar");
-      if (fallback) { fallback.hidden = true; fallback.style.setProperty("display", "none", "important"); }
+      if (fallback) {
+        fallback.hidden = false;
+        fallback.style.setProperty("display", "block", "important");
+      }
     };
     talkDriver = player.use({
       update(frame) {
@@ -175,7 +139,7 @@
     group.hidden = false;
   }
 
-  async function loadModel(blob, save) {
+  async function loadModel(source) {
     if (loadBusy) return;
     loadBusy = true;
     const canvas = $("katiaLivLivCanvas");
@@ -187,12 +151,15 @@
       const activePlayer = await ensurePlayer();
       canvas.hidden = false;
       status("⏳ Cargando a Katia...");
-      const info = await activePlayer.load(blob, {
+      const info = await activePlayer.load(source, {
         onProgress(progress) {
           if (progress.step === "download") status("📦 Cargando modelo: " + Math.round((progress.progress || 0) * 100) + "%");
           else if (progress.step === "build") status("✨ Preparando las animaciones...");
         }
       });
+      modelExpressions = Array.isArray(info?.expressions) ? info.expressions : [];
+      canvas.hidden = false;
+      canvas.style.opacity = "1";
       if (fallback) {
         fallback.hidden = true;
         fallback.style.setProperty("display", "none", "important");
@@ -201,15 +168,18 @@
         wrap.style.backgroundImage = "none";
         wrap.classList.add("katia-livliv-ready");
       }
-      if (info?.expressions?.some((item) => item.id === "smile")) activePlayer.setExpression("smile");
-      if (info?.expressions?.some((item) => item.id === "smile")) activePlayer.setExpression("smile");
+      if (modelExpressions.some((item) => item.id === "smile")) activePlayer.setExpression("smile");
       status("💜 Katia 2.5D está activa.");
     } catch (error) {
       console.error("Katia LivLiv:", error);
       canvas.hidden = true;
+      canvas.style.opacity = "0";
       wrap?.classList.remove("katia-livliv-ready");
-      if (fallback) { fallback.hidden = true; fallback.style.setProperty("display", "none", "important"); }
-      status("No se pudo cargar el avatar 2.5D: " + (error.message || "Error desconocido") + ". Revisá la conexión e intentá recargar.");
+      if (fallback) {
+        fallback.hidden = false;
+        fallback.style.setProperty("display", "block", "important");
+      }
+      status("No se pudo cargar el avatar 2.5D. Se muestra el avatar de respaldo. " + (error.message || "Error desconocido"));
     } finally {
       loadBusy = false;
 
@@ -232,12 +202,32 @@
       const originalEmotion = window.cambiarExpresionKatia;
       window.cambiarExpresionKatia = function (emotion) {
         if (player) {
-          const smileStates = ["feliz", "sonrojada", "juguetona", "alegre", "amor", "agradecida"];
-          const neutralStates = ["pensando", "neutral", "seria", "triste", "enojada", "sorprendida", "curiosa"];
-          if (smileStates.includes(String(emotion).toLowerCase())) player.setExpression("smile");
-          else if (neutralStates.includes(String(emotion).toLowerCase())) player.setExpression(null);
-          if (["pensando", "curiosa", "sorprendida"].includes(String(emotion).toLowerCase())) player.act("tilt");
-          else if (["feliz", "juguetona", "alegre"].includes(String(emotion).toLowerCase())) player.act("nod");
+          const state = String(emotion).toLowerCase();
+          const aliases = {
+            feliz: ["feliz", "happy", "smile"],
+            sonrojada: ["sonroj", "shy", "blush"],
+            enojada: ["enoj", "angry", "mad"],
+            triste: ["triste", "sad"],
+            sorprendida: ["sorpr", "surpris", "shock"],
+            juguetona: ["juguet", "playful", "wink"],
+            pensando: ["pens", "think", "curious"]
+          };
+          const terms = aliases[state] || [state];
+          const match = modelExpressions.find((item) => {
+            const id = String(item.id || "").toLowerCase();
+            const label = String(item.label || "").toLowerCase();
+            return terms.some((term) => id.includes(term) || label.includes(term));
+          });
+          if (match) player.setExpression(match.id);
+          else if (modelExpressions.some((item) => item.id === "smile") &&
+              ["feliz", "sonrojada", "juguetona", "alegre", "agradecida"].includes(state)) {
+            player.setExpression("smile");
+          } else {
+            player.setExpression(null);
+          }
+          if (["pensando", "curiosa", "sorprendida"].includes(state)) player.act("tilt");
+          else if (["feliz", "juguetona", "alegre"].includes(state)) player.act("nod");
+          else if (state === "enojada") player.act("shake");
           return true;
         }
         return originalEmotion.apply(this, arguments);
@@ -250,7 +240,7 @@
     buildUi();
     connectSpeechState();
     try {
-      await loadModel(MODEL_URL, false);
+      await loadModel(MODEL_URL);
     } catch (error) {
       console.error("Katia: error al iniciar avatar predeterminado.", error);
       status("No se pudo iniciar el avatar 2.5D. Revisá la conexión y recargá la página.");
