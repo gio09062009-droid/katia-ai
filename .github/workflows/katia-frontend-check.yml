@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - main
+      - "work/**"
     paths:
       - "index.html"
       - "assets/**/*.js"
