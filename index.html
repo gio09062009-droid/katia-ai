@@ -1753,7 +1753,7 @@ async function enviarMensaje(){
   quitarTyping();
   agregarMensaje("katia",respuesta,true,{provider:ultimoProveedorRespuesta,fallback:ultimoFallback});
   await actualizarEmocionContextual();
-  if(window.katiaDanielaVoice&&window.katiaDanielaVoice.isEnabled())hablar(respuesta);
+  if((window.katiaUnrealVoice&&window.katiaUnrealVoice.isEnabled())||(window.katiaDanielaVoice&&window.katiaDanielaVoice.isEnabled()))hablar(respuesta);
   estadoOrb("","🟢 En línea · Lista para hablar");
  }catch(error){
   quitarTyping();
@@ -1957,6 +1957,10 @@ function guardarVoz(){
 function actualizarVozVisible(){
  const elemento = document.getElementById("voiceStatus");
  if(!elemento) return;
+ if(window.katiaUnrealVoice&&window.katiaUnrealVoice.isEnabled()){
+  elemento.textContent = "🎙️ Voz: Unreal Speech · Lucía";
+  return;
+ }
  const voz = obtenerVozActiva();
  if(!voz){
   elemento.textContent = "🎙️ Voz: automática del navegador";
@@ -2386,6 +2390,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   <script src="assets/katia-enhancements-v3.js"></script>
   <script src="assets/katia-emotions.js?v=6"></script>
   <script src="assets/katia-voice.js?v=2"></script>
+  <script src="assets/katia-unreal-voice.js?v=1"></script>
   <script type="module" src="assets/katia-livliv.js?v=3"></script>
 
 <script>
