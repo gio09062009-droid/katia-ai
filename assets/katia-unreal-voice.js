@@ -227,6 +227,7 @@
         localStorage.setItem(STORAGE_KEY, "1");
         updateButton();
         updateHeader();
+        setStatus("Voz Lucía activada. Generando una muestra…");
       }
       speak("¡Holaaa! Soy Katya. Qué alegría volver a hablar contigo. ¿Qué hacemos hoy?");
     });
@@ -259,6 +260,14 @@
     isEnabled: () => enabled,
     toggle
   };
+
+  const originalShowVoiceSelector = window.mostrarSelectorVoces;
+  if (typeof originalShowVoiceSelector === "function") {
+    window.mostrarSelectorVoces = function() {
+      originalShowVoiceSelector();
+      injectUi();
+    };
+  }
 
   document.addEventListener("DOMContentLoaded", injectUi, { once: true });
   if (document.readyState !== "loading") injectUi();
