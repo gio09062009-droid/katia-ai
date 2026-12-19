@@ -6,7 +6,7 @@
   "use strict";
 
   const ENDPOINT = "https://katia-elevenlabs-tts.gio09062009.workers.dev";
-  const VOICE_ID = "3pv3zuMwia2P8Elji708";
+  const VOICE_ID = "orJJwOpc1v9dJbhXKsPq";
   const STORAGE_KEY = "katia_elevenlabs_voice_enabled_v1";
   const CHUNK_LIMIT = 850;
   const MAX_TEXT = 3000;
