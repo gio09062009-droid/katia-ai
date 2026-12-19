@@ -6,7 +6,7 @@
   "use strict";
 
   const ENDPOINT = "https://katia-elevenlabs-tts.gio09062009.workers.dev";
-  const VOICE_ID = "orJJwOpc1v9dJbhXKsPq";
+  const VOICE_ID = "EKjjzhXSkv0HeCCRc4RG";
   const STORAGE_KEY = "katia_elevenlabs_voice_enabled_v1";
   const CHUNK_LIMIT = 850;
   const MAX_TEXT = 3000;
@@ -204,7 +204,7 @@
     title.style.cssText = "display:block;color:#6b21a8;font-size:13px";
     const description = document.createElement("p");
     description.className = "provider-info";
-    description.textContent = "Voz femenina en español con el matiz japonés que elegiste. Si el servicio no está disponible, Katia conserva su voz de respaldo.";
+    description.textContent = "Voz oficial Katya - Kawaii: femenina, alegre y simpática, en español latinoamericano. Si el servicio no está disponible, Katia conserva su voz de respaldo.";
     const button = document.createElement("button");
     button.id = "katiaElevenLabsToggle";
     button.type = "button";
