@@ -2190,30 +2190,85 @@ async function consultarWorkerDocumental(instruccion,contenido,task="document_an
  return await llamarWorker({messages:[],provider:obtenerProveedor(),task,context:contextoExtra||"",instruction:instruccion,documentText:contenido});
 }
 
+function detectarFormatoOffice(archivo){
+ const extension=(String(archivo.name||"").split(".").pop()||"").toLowerCase();
+ if(["pdf","docx","xlsx","pptx"].includes(extension))return extension;
+ const mime=String(archivo.type||"").toLowerCase();
+ const tipos={"application/pdf":"pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"xlsx","application/vnd.openxmlformats-officedocument.presentationml.presentation":"pptx"};
+ return tipos[mime]||"";
+}
 document.getElementById("documentFile").addEventListener("change",async function(e){
- const archivo=e.target.files[0];if(!archivo)return;
+ const archivo=e.target.files?.[0];if(!archivo)return;
  documentoActual=archivo;nombreDocumentoActual=archivo.name;
- tipoDocumentoActual=archivo.name.split(".").pop().toLowerCase();
+ tipoDocumentoActual=detectarFormatoOffice(archivo);
  textoDocumento="";contenidoModificado="";resultadoAnalisis="";historialDocumento=[];documentoCargado=false;
- estadoOffice("fileStatus","⏳ Leyendo "+archivo.name+"...");
  document.getElementById("documentPreview").textContent="";
+ if(!tipoDocumentoActual){
+  documentoActual=null;
+  estadoOffice("fileStatus","❌ Formato no compatible. Usá PDF, Word .docx, Excel .xlsx o PowerPoint .pptx. Los formatos antiguos .doc y .ppt todavía no son compatibles.");
+  return;
+ }
+ estadoOffice("fileStatus","⏳ Detecté "+tipoDocumentoActual.toUpperCase()+". Leyendo "+archivo.name+"...");
  try{
   if(tipoDocumentoActual==="docx")await leerWord(archivo);
   else if(tipoDocumentoActual==="xlsx")await leerExcel(archivo);
   else if(tipoDocumentoActual==="pptx")await leerPowerPoint(archivo);
   else if(tipoDocumentoActual==="pdf")await leerPDF(archivo);
-  else throw new Error("Formato no compatible.");
   textoDocumento=limitarTexto(textoDocumento);
-  if(!textoDocumento.trim())throw new Error("No se encontró texto legible.");
+  if(!textoDocumento.trim()){
+   if(tipoDocumentoActual==="pdf")throw new Error("El PDF no contiene texto seleccionable. Puede ser un escaneo o una imagen; esta versión todavía no incluye OCR.");
+   throw new Error("El archivo se abrió, pero no se encontró texto extraíble. Verificá que no esté vacío o dañado.");
+  }
   documentoCargado=true;
-  estadoOffice("fileStatus","✅ Archivo leído: "+archivo.name+"\nFormato: "+tipoDocumentoActual.toUpperCase()+"\nCaracteres: "+textoDocumento.length.toLocaleString()+"\n\nYa podés trabajar con Katia.");
- }catch(err){console.error(err);documentoActual=null;textoDocumento="";documentoCargado=false;estadoOffice("fileStatus","❌ No se pudo leer: "+err.message);}
+  estadoOffice("fileStatus","✅ Archivo detectado y leído: "+archivo.name+"\nFormato: "+tipoDocumentoActual.toUpperCase()+"\nCaracteres: "+textoDocumento.length.toLocaleString()+"\n\nYa podés elegir cualquier modo de trabajo.");
+ }catch(err){
+  console.error("[Katia Office] Error al leer el documento:",err);
+  documentoActual=null;textoDocumento="";documentoCargado=false;
+  estadoOffice("fileStatus","❌ No se pudo leer el archivo: "+(err.message||"Error desconocido")+"\n\nProbá con un archivo "+tipoDocumentoActual.toUpperCase()+" válido y volvé a seleccionarlo.");
+ }
 });
-
-async function leerWord(archivo){if(!window.mammoth)throw new Error("Biblioteca Word no disponible.");const r=await mammoth.extractRawText({arrayBuffer:await archivo.arrayBuffer()});textoDocumento=r.value;}
-async function leerExcel(archivo){if(!window.XLSX)throw new Error("Biblioteca Excel no disponible.");const libro=XLSX.read(await archivo.arrayBuffer(),{type:"array"});let c="";libro.SheetNames.forEach(n=>{c+="\n\n===== HOJA: "+n+" =====\n"+XLSX.utils.sheet_to_csv(libro.Sheets[n]);});textoDocumento=c;}
-async function leerPowerPoint(archivo){if(!window.JSZip)throw new Error("Biblioteca PPTX no disponible.");const zip=await JSZip.loadAsync(archivo);const slides=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>Number(a.match(/slide(\d+)/)[1])-Number(b.match(/slide(\d+)/)[1]));let c="";for(let i=0;i<slides.length;i++){const xml=await zip.file(slides[i]).async("string");const dom=new DOMParser().parseFromString(xml,"application/xml");const textos=Array.from(dom.getElementsByTagName("a:t")).map(n=>n.textContent);c+="\n\nDIAPOSITIVA "+(i+1)+"\n"+textos.join(" ");}textoDocumento=c;}
-async function leerPDF(archivo){if(!window.pdfjsLib)throw new Error("Biblioteca PDF no disponible.");const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await archivo.arrayBuffer())}).promise;let c="";for(let i=1;i<=pdf.numPages;i++){const pagina=await pdf.getPage(i);const datos=await pagina.getTextContent();c+="\n\nPÁGINA "+i+"\n"+datos.items.map(x=>x.str).join(" ");}textoDocumento=c;}
+async function leerWord(archivo){
+ if(!window.mammoth?.extractRawText)throw new Error("La biblioteca de Word no cargó. Revisá tu conexión y recargá Katya.");
+ const resultado=await mammoth.extractRawText({arrayBuffer:await archivo.arrayBuffer()});
+ textoDocumento=resultado.value||"";
+}
+async function leerExcel(archivo){
+ if(!window.XLSX?.read)throw new Error("La biblioteca de Excel no cargó. Revisá tu conexión y recargá Katya.");
+ const libro=XLSX.read(await archivo.arrayBuffer(),{type:"array"});
+ let contenido="";
+ libro.SheetNames.forEach(nombre=>{contenido+="\n\n===== HOJA: "+nombre+" =====\n"+XLSX.utils.sheet_to_csv(libro.Sheets[nombre]);});
+ textoDocumento=contenido;
+}
+async function leerPowerPoint(archivo){
+ if(!window.JSZip?.loadAsync)throw new Error("La biblioteca de PowerPoint no cargó. Revisá tu conexión y recargá Katya.");
+ const zip=await JSZip.loadAsync(archivo);
+ const slides=Object.keys(zip.files).filter(path=>/^ppt\/slides\/slide\d+\.xml$/i.test(path)).sort((a,b)=>Number(a.match(/slide(\d+)/i)[1])-Number(b.match(/slide(\d+)/i)[1]));
+ if(!slides.length)throw new Error("No se encontraron diapositivas. El archivo podría no ser un .pptx válido.");
+ let contenido="";
+ for(let i=0;i<slides.length;i++){
+  const archivoSlide=zip.file(slides[i]);if(!archivoSlide)continue;
+  const xml=await archivoSlide.async("string");
+  const dom=new DOMParser().parseFromString(xml,"application/xml");
+  if(dom.getElementsByTagName("parsererror").length)throw new Error("Una diapositiva contiene XML dañado.");
+  const textos=Array.from(dom.getElementsByTagName("a:t")).map(n=>n.textContent||"").filter(Boolean);
+  contenido+="\n\nDIAPOSITIVA "+(i+1)+"\n"+textos.join(" ");
+ }
+ textoDocumento=contenido;
+}
+async function leerPDF(archivo){
+ const pdfjs=window.pdfjsLib;
+ if(!pdfjs?.getDocument)throw new Error("La biblioteca PDF no cargó. Revisá tu conexión y recargá Katya.");
+ pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ const pdf=await pdfjs.getDocument({data:new Uint8Array(await archivo.arrayBuffer()),isEvalSupported:false}).promise;
+ let contenido="";
+ for(let i=1;i<=pdf.numPages;i++){
+  estadoOffice("fileStatus","⏳ Leyendo PDF: página "+i+" de "+pdf.numPages+"...");
+  const pagina=await pdf.getPage(i);
+  const datos=await pagina.getTextContent();
+  contenido+="\n\nPÁGINA "+i+"\n"+datos.items.map(item=>item.str||"").join(" ");
+ }
+ textoDocumento=contenido;
+}
 
 function dividirEnPartes(texto){
  const partes=[];const tam=OFFICE_CONFIG.tamanoParte;const overlap=OFFICE_CONFIG.solapamiento;let inicio=0;
