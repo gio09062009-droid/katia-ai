@@ -2535,5 +2535,20 @@ document.addEventListener("DOMContentLoaded",()=>{
 
   <script src="assets/katia-power-center.js?v=2"></script>
 
+
+<script>
+/* ===== SKILLS BUTTON FALLBACK ===== */
+document.addEventListener("click", function(event){
+ const button = event.target.closest("#importSkillGithubButton");
+ if(!button) return;
+ event.preventDefault();
+ if(typeof window.importarSkillGithub !== "function"){
+  alert("El módulo de importación de Skills no terminó de cargarse. Recargá Katya y volvé a intentar.");
+  console.error("[Katia Skills] importarSkillGithub no está disponible.");
+  return;
+ }
+ window.importarSkillGithub();
+});
+</script>
 </body>
  </html>
