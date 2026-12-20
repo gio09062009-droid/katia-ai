@@ -1173,8 +1173,16 @@ function parseGithubSkillRepository(input){
    throw new Error("Usá una URL pública de github.com, sin parámetros.");
   }
   const parts=url.pathname.split("/").filter(Boolean);
-  if(parts.length!==2)throw new Error("Pegá la URL principal del repositorio, sin rutas de archivos.");
-  owner=parts[0];repo=parts[1];
+  if(parts.length===2){
+   [owner,repo]=parts;
+  }else if(parts.length>=4&&parts[2]==="tree"){
+   owner=parts[0];repo=parts[1];ref=parts.slice(3).join("/");
+   if(!/^[A-Za-z0-9._/-]{1,200}$/.test(ref)||ref.includes("..")||ref.startsWith("/")){
+    throw new Error("La rama o referencia de GitHub no es válida.");
+   }
+  }else{
+   throw new Error("Pegá la URL principal del repositorio o una URL /tree/ de su rama, sin rutas de archivos.");
+  }
  }else{
   const parts=value.split("/");
   if(parts.length!==2)throw new Error("Pegá la URL completa de GitHub o usuario/repositorio.");
