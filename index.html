@@ -1162,42 +1162,69 @@ document.getElementById("pluginConsentConfirm")?.addEventListener("click",confir
 document.getElementById("weatherUseLocation")?.addEventListener("click",usarUbicacionParaClima);
 document.getElementById("weatherCurrentBtn")?.addEventListener("click",()=>ejecutarClimaKatia("get-current"));
 document.getElementById("weatherForecastBtn")?.addEventListener("click",()=>ejecutarClimaKatia("get-forecast"));
+function parseGithubSkillRepository(input){
+ const value=String(input||"").trim();
+ if(!value)throw new Error("Pegá una URL de GitHub.");
+ let owner="",repo="",ref="main";
+ if(/^https:\/\//i.test(value)){
+  let url;
+  try{url=new URL(value);}catch{throw new Error("La URL de GitHub no es válida.");}
+  if(url.hostname.toLowerCase()!=="github.com"||url.username||url.password||url.port||url.search||url.hash){
+   throw new Error("Usá una URL pública de github.com, sin parámetros.");
+  }
+  const parts=url.pathname.split("/").filter(Boolean);
+  if(parts.length!==2)throw new Error("Pegá la URL principal del repositorio, sin rutas de archivos.");
+  owner=parts[0];repo=parts[1];
+ }else{
+  const parts=value.split("/");
+  if(parts.length!==2)throw new Error("Pegá la URL completa de GitHub o usuario/repositorio.");
+  [owner,repo]=parts;
+ }
+ repo=repo.replace(/\.git$/i,"");
+ if(!/^[A-Za-z0-9_.-]{1,100}$/.test(owner)||!/^[A-Za-z0-9_.-]{1,100}$/.test(repo)||owner==="."||owner===".."||repo==="."||repo===".."){
+  throw new Error("El propietario o nombre del repositorio no es válido.");
+ }
+ return {owner,repo,ref};
+}
 async function importarSkillGithub(){
- const repository=(prompt("Escribí el repositorio público de GitHub en formato usuario/repositorio:")||"").trim();
+ const repository=(prompt("Pegá la URL completa del repositorio de GitHub:")||"").trim();
  if(!repository)return;
- const parts=repository.split("/");
- if(parts.length!==2||!parts[0]||!parts[1]){alert("Formato incorrecto. Ejemplo: usuario/repositorio");return;}
- const ref=(prompt("Rama o referencia de GitHub:", "main")||"main").trim();
- if(!ref)return;
+ let source;
+ try{source=parseGithubSkillRepository(repository);}catch(error){alert(error.message);return;}
  try{
-  alert("Katia está analizando el manifiesto y los archivos permitidos. Esto puede tardar un momento.");
-  const analyzed=await skillsFetch("/skills/analyze","POST",{owner:parts[0],repo:parts[1],ref});
+  alert("Katia está analizando el repositorio y verificando sus archivos. Esto puede tardar un momento.");
+  const analyzed=await skillsFetch("/skills/analyze","POST",source);
   const report=analyzed.analysis||{};
   if(!analyzed.ok||report.status!=="valid"||!report.summary){
    const details=[...(report.errors||[]),...(report.warnings||[])].join("\n");
-   alert("La Skill no se puede publicar todavía.\n\n"+(details||"El paquete necesita revisión adicional."));
+   alert("Este repositorio no es una Skill instalable por Katia todavía.\n\n"+(details||"El paquete necesita revisión adicional."));
    return;
   }
   const summary=report.summary;
   const permissions=Array.isArray(summary.requestedPermissions)?summary.requestedPermissions:[];
   const approved=confirm(
-   "Katia encontró esta Skill:\n\n"+
+   "Katia encontró una Skill compatible:\n\n"+
    summary.name+" v"+summary.version+"\n"+
    "Publicador: "+summary.publisher+"\n"+
    "Archivos: "+(analyzed.package?.fileCount||0)+"\n"+
    "Permisos solicitados: "+(permissions.length?permissions.join(", "):"Ninguno")+
-   "\n\n¿Autorizás registrar esta Skill en Katia Store?"
+   "\n\n¿Autorizás que Katia la registre e instale? La instalación quedará desactivada hasta que la actives."
   );
   if(!approved)return;
-  const result=await skillsFetch("/skills/register","POST",{
-   approved:true,owner:parts[0],repo:parts[1],
+  const registered=await skillsFetch("/skills/register","POST",{
+   approved:true,owner:source.owner,repo:source.repo,
    commitSha:analyzed.repository.commitSha,
    packageSha256:analyzed.package.sha256,
-   sourceRef:ref
+   sourceRef:source.ref
   },true);
-  alert("¡Skill publicada en el catálogo! 💜\n"+result.skillId+" · v"+result.version);
-  await cargarCatalogoSkills();
- }catch(error){alert("No se pudo importar la Skill:\n"+(error.message||error));}
+  await skillsFetch("/skills/install","POST",{
+   skillId:registered.skillId,version:registered.version,approved:true,
+   approvalEventId:crypto.randomUUID(),installedEventId:crypto.randomUUID(),
+   requestedPermissions:permissions,grantedPermissions:permissions
+  },true);
+  alert("¡Skill instalada correctamente! 💜\n"+registered.skillId+" · v"+registered.version+"\nQuedó desactivada por seguridad. Podés activarla desde Skills.");
+  await Promise.all([cargarCatalogoSkills(),cargarSkillsRemotas()]);
+ }catch(error){alert("No se pudo importar e instalar la Skill:\n"+(error.message||error));}
 }
 async function instalarSkill(skillId,version){
  const skill=remoteCatalogSkills.find(item=>item.skillId===skillId&&item.version===version);
