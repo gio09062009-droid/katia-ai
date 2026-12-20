@@ -1249,7 +1249,7 @@ async function importarSkillGithub(){
   await Promise.all([cargarCatalogoSkills(),cargarSkillsRemotas()]);
  }catch(error){alert("No se pudo importar e instalar la Skill:\n"+(error.message||error));}
 }
-document.getElementById("importSkillGithubButton")?.addEventListener("click",()=>importarSkillGithub());
+/* El clic se gestiona en fase de captura al final del documento. */
 
 async function instalarSkill(skillId,version){
  const skill=remoteCatalogSkills.find(item=>item.skillId===skillId&&item.version===version);
@@ -2537,18 +2537,22 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 
 <script>
-/* ===== SKILLS BUTTON FALLBACK ===== */
+/* ===== SKILLS BUTTON: CAPTURE-PHASE CONTROLLER ===== */
 document.addEventListener("click", function(event){
- const button = event.target.closest("#importSkillGithubButton");
+ const target = event.target;
+ if(!(target instanceof Element)) return;
+ const button = target.closest("#importSkillGithubButton");
  if(!button) return;
  event.preventDefault();
- if(typeof window.importarSkillGithub !== "function"){
-  alert("El módulo de importación de Skills no terminó de cargarse. Recargá Katya y volvé a intentar.");
-  console.error("[Katia Skills] importarSkillGithub no está disponible.");
+ event.stopImmediatePropagation();
+ const action = window.importarSkillGithub;
+ if(typeof action !== "function"){
+  console.error("[Katia Skills] El módulo importarSkillGithub no está disponible.");
+  alert("El módulo de Skills no terminó de cargarse. Recargá Katya y volvé a intentar.");
   return;
  }
- window.importarSkillGithub();
-});
+ action.call(window);
+}, true);
 </script>
 </body>
  </html>
