@@ -1165,11 +1165,11 @@ document.getElementById("weatherForecastBtn")?.addEventListener("click",()=>ejec
 function parseGithubSkillRepository(input){
  const value=String(input||"").trim();
  if(!value)throw new Error("Pegá una URL de GitHub.");
- let owner="",repo="",ref="main";
+ let owner="",repo="",ref=null;
  if(/^https:\/\//i.test(value)){
   let url;
   try{url=new URL(value);}catch{throw new Error("La URL de GitHub no es válida.");}
-  if(url.hostname.toLowerCase()!=="github.com"||url.username||url.password||url.port||url.search||url.hash){
+  if(url.hostname.toLowerCase()!=="github.com"||url.username||url.password||url.port){
    throw new Error("Usá una URL pública de github.com, sin parámetros.");
   }
   const parts=url.pathname.split("/").filter(Boolean);
@@ -1194,13 +1194,28 @@ function parseGithubSkillRepository(input){
  }
  return {owner,repo,ref};
 }
+async function resolveGithubDefaultBranch(source){
+ const endpoint="https://api.github.com/repos/"+encodeURIComponent(source.owner)+"/"+encodeURIComponent(source.repo);
+ const response=await fetch(endpoint,{method:"GET",cache:"no-store",headers:{Accept:"application/vnd.github+json"}});
+ let metadata={};
+ try{metadata=await response.json();}catch{}
+ if(!response.ok||typeof metadata.default_branch!=="string"||!metadata.default_branch){
+  throw new Error(metadata.message||"No se pudo detectar la rama principal del repositorio en GitHub.");
+ }
+ const ref=metadata.default_branch;
+ if(ref.length>200||ref.startsWith("/")||ref.includes("..")||!/^[A-Za-z0-9._/-]+$/.test(ref)){
+  throw new Error("GitHub devolvió una rama predeterminada no válida.");
+ }
+ return ref;
+}
 async function importarSkillGithub(){
  const repository=(prompt("Pegá la URL completa del repositorio de GitHub:")||"").trim();
  if(!repository)return;
  let source;
  try{source=parseGithubSkillRepository(repository);}catch(error){alert(error.message);return;}
  try{
-  alert("Katia está analizando el repositorio y verificando sus archivos. Esto puede tardar un momento.");
+  if(!source.ref)source.ref=await resolveGithubDefaultBranch(source);
+  alert("Katia está analizando el repositorio y verificando sus archivos. Rama: "+source.ref+". Esto puede tardar un momento.");
   const analyzed=await skillsFetch("/skills/analyze","POST",source);
   const report=analyzed.analysis||{};
   if(!analyzed.ok||report.status!=="valid"||!report.summary){
