@@ -561,7 +561,7 @@ footer{color:#806d96}
    <p>Administrá las habilidades instaladas y explorá nuevas</p>
   </div>
   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
-   <button class="tool-btn" onclick="importarSkillGithub()">📦 Implementar Skill</button>
+   <button class="tool-btn" id="importSkillGithubButton" type="button">📦 Implementar Skill</button>
   </div>
  </div>
 
@@ -1249,6 +1249,8 @@ async function importarSkillGithub(){
   await Promise.all([cargarCatalogoSkills(),cargarSkillsRemotas()]);
  }catch(error){alert("No se pudo importar e instalar la Skill:\n"+(error.message||error));}
 }
+document.getElementById("importSkillGithubButton")?.addEventListener("click",()=>importarSkillGithub());
+
 async function instalarSkill(skillId,version){
  const skill=remoteCatalogSkills.find(item=>item.skillId===skillId&&item.version===version);
  if(!skill)return;
