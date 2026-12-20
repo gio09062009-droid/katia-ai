@@ -2214,13 +2214,38 @@ function actualizarOpcionesCreacion(){
 async function consultarWorkerDocumental(instruccion,contenido,task="document_analyze",contextoExtra=""){
  const mensajeUsuario=String(instruccion||"").trim();
  if(!mensajeUsuario)throw new Error("Escribí una instrucción para trabajar con el documento.");
+ const proveedor=obtenerProveedor();
+ const contexto=contextoExtra||"";
+ // Preservamos intacto el modo de preguntas, que ya está funcionando.
+ if(task==="document_question"){
+  return await llamarWorker({
+   messages:[{role:"user",content:mensajeUsuario}],
+   provider:proveedor,
+   task,
+   context:contexto,
+   instruction:mensajeUsuario,
+   documentText:contenido
+  });
+ }
+ // Para documentos que caben en un mensaje, enviamos instrucción y contenido juntos.
+ // Así evitamos duplicar la instrucción en messages e instruction.
+ const textoDocumento=String(contenido||"");
+ const promptCompleto=mensajeUsuario+(textoDocumento?"\n\nCONTENIDO DEL DOCUMENTO:\n"+textoDocumento:"");
+ if(promptCompleto.length<=20000){
+  return await llamarWorker({
+   messages:[{role:"user",content:promptCompleto}],
+   provider:proveedor,
+   task,
+   context:contexto
+  });
+ }
+ // Documentos largos siguen usando el campo dedicado, sin duplicar instruction.
  return await llamarWorker({
   messages:[{role:"user",content:mensajeUsuario}],
-  provider:obtenerProveedor(),
+  provider:proveedor,
   task,
-  context:contextoExtra||"",
-  instruction:mensajeUsuario,
-  documentText:contenido
+  context:contexto,
+  documentText:textoDocumento
  });
 }
 
@@ -2492,7 +2517,7 @@ async function crearDocumentoNuevo(){
   if(tipo==="xlsx") formato="Prepará datos para Excel. Separá hojas con ### HOJA: Nombre. Usá tabulaciones.";
   else if(tipo==="pptx") formato="Prepará presentación. Separá diapositivas con ## Título.";
   else formato="Prepará un documento completo y organizado.";
-  const contenido=await llamarWorker({messages:[{role:"user",content:instrucciones}],provider:obtenerProveedor(),task:"document_create",instruction:instrucciones+"\n\n"+formato});
+  const contenido=await llamarWorker({messages:[{role:"user",content:instrucciones+"\n\n"+formato}],provider:obtenerProveedor(),task:"document_create"});
   estadoOffice("createStatus","📦 Generando archivo...");
   await crearArchivo(tipo,contenido,nombre);
   estadoOffice("createStatus","✅ ¡Archivo creado!");
