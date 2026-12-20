@@ -2212,7 +2212,16 @@ function actualizarOpcionesCreacion(){
 }
 
 async function consultarWorkerDocumental(instruccion,contenido,task="document_analyze",contextoExtra=""){
- return await llamarWorker({messages:[],provider:obtenerProveedor(),task,context:contextoExtra||"",instruction:instruccion,documentText:contenido});
+ const mensajeUsuario=String(instruccion||"").trim();
+ if(!mensajeUsuario)throw new Error("Escribí una instrucción para trabajar con el documento.");
+ return await llamarWorker({
+  messages:[{role:"user",content:mensajeUsuario}],
+  provider:obtenerProveedor(),
+  task,
+  context:contextoExtra||"",
+  instruction:mensajeUsuario,
+  documentText:contenido
+ });
 }
 
 function detectarFormatoOffice(archivo){
@@ -2483,7 +2492,7 @@ async function crearDocumentoNuevo(){
   if(tipo==="xlsx") formato="Prepará datos para Excel. Separá hojas con ### HOJA: Nombre. Usá tabulaciones.";
   else if(tipo==="pptx") formato="Prepará presentación. Separá diapositivas con ## Título.";
   else formato="Prepará un documento completo y organizado.";
-  const contenido=await llamarWorker({messages:[],provider:obtenerProveedor(),task:"document_create",instruction:instrucciones+"\n\n"+formato});
+  const contenido=await llamarWorker({messages:[{role:"user",content:instrucciones}],provider:obtenerProveedor(),task:"document_create",instruction:instrucciones+"\n\n"+formato});
   estadoOffice("createStatus","📦 Generando archivo...");
   await crearArchivo(tipo,contenido,nombre);
   estadoOffice("createStatus","✅ ¡Archivo creado!");
