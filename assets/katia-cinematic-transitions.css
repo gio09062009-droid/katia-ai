@@ -3,7 +3,7 @@
 :root{
   --katia-motion-violet:#a855f7;
   --katia-motion-cyan:#67e8f9;
-  --katia-motion-duration:460ms;
+  --katia-motion-duration:400ms;
   --katia-motion-ease:cubic-bezier(.22,.75,.18,1);
 }
 @media (prefers-reduced-motion:no-preference){
@@ -11,7 +11,7 @@
   button.katia-motion-ready{
     position:relative;
     transform-style:preserve-3d;
-    transition:transform 180ms cubic-bezier(.2,.8,.2,1),filter 180ms ease,box-shadow 180ms ease;
+    transition:transform 180ms cubic-bezier(.2,.8,.2,1),box-shadow 180ms ease;
     -webkit-tap-highlight-color:transparent;
   }
   button.katia-motion-ready::after{
@@ -22,7 +22,7 @@
     pointer-events:none;
     opacity:0;
     background:linear-gradient(110deg,transparent 15%,#67e8f955 42%,#c084fc88 55%,transparent 78%);
-    filter:blur(7px);
+    
     transition:opacity 180ms ease;
     z-index:-1;
   }
@@ -37,117 +37,129 @@
   .section.katia-leaving{
     display:block!important;
     pointer-events:none!important;
-    animation:katiaSectionExit 380ms var(--katia-motion-ease) both;
+    animation:katiaSectionExit 320ms var(--katia-motion-ease) both;
     transform-origin:50% 45%;
   }
   .section.active.katia-entering{
-    animation:katiaSectionEnter 520ms var(--katia-motion-ease) both;
+    animation:katiaSectionEnter 420ms var(--katia-motion-ease) both;
     transform-origin:50% 45%;
   }
   .section.active.katia-chat-return{
-    animation:katiaChatReturn 620ms var(--katia-motion-ease) both;
+    animation:katiaChatReturn 400ms var(--katia-motion-ease) both;
     transform-origin:50% 55%;
   }
   @keyframes katiaSectionExit{
-    0%{opacity:1;transform:perspective(1100px) translateZ(0) scale(1);filter:blur(0)}
-    100%{opacity:0;transform:perspective(1100px) translateZ(-90px) scale(.94);filter:blur(5px)}
+    0%{opacity:1;transform:perspective(1100px) translateZ(0) scale(1);}
+    100%{opacity:0;transform:perspective(1100px) translateZ(-90px) scale(.94);}
   }
   @keyframes katiaSectionEnter{
-    0%{opacity:0;transform:perspective(1100px) translateZ(75px) scale(1.035);filter:blur(5px)}
-    100%{opacity:1;transform:perspective(1100px) translateZ(0) scale(1);filter:blur(0)}
+    0%{opacity:0;transform:perspective(1100px) translateZ(75px) scale(1.035);}
+    100%{opacity:1;transform:perspective(1100px) translateZ(0) scale(1);}
   }
   @keyframes katiaChatReturn{
-    0%{opacity:0;transform:perspective(1200px) translateZ(-100px) scale(.91);filter:blur(8px)}
-    58%{opacity:1;transform:perspective(1200px) translateZ(12px) scale(1.008);filter:blur(0)}
-    100%{opacity:1;transform:perspective(1200px) translateZ(0) scale(1);filter:blur(0)}
+    0%{opacity:0;transform:perspective(1200px) translateZ(-100px) scale(.91);}
+    58%{opacity:1;transform:perspective(1200px) translateZ(12px) scale(1.008);}
+    100%{opacity:1;transform:perspective(1200px) translateZ(0) scale(1);}
   }
 
   /* Side panels and Office: cinematic lateral entrance / reverse exit */
   #overlay.open .drawer{
-    animation:katiaDrawerIn 440ms var(--katia-motion-ease) both;
+    animation:katiaDrawerIn 320ms var(--katia-motion-ease) both;
     transform-origin:50% 50%;
   }
   #overlay.open.katia-closing .drawer{
-    animation:katiaDrawerOut 340ms var(--katia-motion-ease) both;
+    animation:katiaDrawerOut 280ms var(--katia-motion-ease) both;
   }
   #officeOverlay.open .office-wrap{
-    animation:katiaOfficeIn 520ms var(--katia-motion-ease) both;
+    animation:katiaOfficeIn 420ms var(--katia-motion-ease) both;
     transform-origin:50% 50%;
   }
   #officeOverlay.open.katia-closing .office-wrap{
-    animation:katiaOfficeOut 360ms var(--katia-motion-ease) both;
+    animation:katiaOfficeOut 300ms var(--katia-motion-ease) both;
   }
   @keyframes katiaDrawerIn{
-    0%{opacity:0;transform:perspective(900px) translateX(42px) rotateY(-5deg) scale(.975);filter:blur(5px)}
-    70%{opacity:1;transform:perspective(900px) translateX(-4px) rotateY(1deg) scale(1.004);filter:blur(0)}
-    100%{opacity:1;transform:perspective(900px) translateX(0) rotateY(0) scale(1);filter:blur(0)}
+    0%{opacity:0;transform:perspective(900px) translateX(42px) rotateY(-5deg) scale(.975);}
+    70%{opacity:1;transform:perspective(900px) translateX(-4px) rotateY(1deg) scale(1.004);}
+    100%{opacity:1;transform:perspective(900px) translateX(0) rotateY(0) scale(1);}
   }
   @keyframes katiaDrawerOut{
-    to{opacity:0;transform:perspective(900px) translateX(35px) rotateY(4deg) scale(.97);filter:blur(5px)}
+    to{opacity:0;transform:perspective(900px) translateX(35px) rotateY(4deg) scale(.97);}
   }
   @keyframes katiaOfficeIn{
-    0%{opacity:0;transform:perspective(1200px) translateY(28px) scale(.965);filter:blur(7px)}
-    65%{opacity:1;transform:perspective(1200px) translateY(-3px) scale(1.006);filter:blur(0)}
-    100%{opacity:1;transform:perspective(1200px) translateY(0) scale(1);filter:blur(0)}
+    0%{opacity:0;transform:perspective(1200px) translateY(28px) scale(.965);}
+    65%{opacity:1;transform:perspective(1200px) translateY(-3px) scale(1.006);}
+    100%{opacity:1;transform:perspective(1200px) translateY(0) scale(1);}
   }
   @keyframes katiaOfficeOut{
-    to{opacity:0;transform:perspective(1200px) translateY(20px) scale(.975);filter:blur(5px)}
+    to{opacity:0;transform:perspective(1200px) translateY(20px) scale(.975);}
   }
 }
 @media(prefers-reduced-motion:reduce){
   .section.katia-leaving,.section.active.katia-entering,.section.active.katia-chat-return,
-  #overlay.open .drawer,#officeOverlay.open .office-wrap{animation:none!important;filter:none!important;transform:none!important}
+  #overlay.open .drawer,#officeOverlay.open .office-wrap{animation:none!important;transform:none!important}
   button.katia-motion-ready{transition:none!important}
 }
 
 
 /* Section-specific identities: each destination gets its own cinematic language. */
 @media(prefers-reduced-motion:no-preference){
-  .section.active.katia-enter-skills{animation:katiaSkillsIn 560ms var(--katia-motion-ease) both}
-  .section.active.katia-enter-store{animation:katiaStoreIn 600ms var(--katia-motion-ease) both}
-  .section.active.katia-enter-profile{animation:katiaProfileIn 540ms var(--katia-motion-ease) both}
-  .section.active.katia-enter-config{animation:katiaConfigIn 560ms var(--katia-motion-ease) both}
-  .section.active.katia-enter-tutor{animation:katiaTutorIn 620ms var(--katia-motion-ease) both}
-  .section.katia-leaving.katia-leave-skills{animation:katiaSkillsOut 360ms var(--katia-motion-ease) both}
-  .section.katia-leaving.katia-leave-store{animation:katiaStoreOut 360ms var(--katia-motion-ease) both}
-  .section.katia-leaving.katia-leave-profile{animation:katiaProfileOut 360ms var(--katia-motion-ease) both}
-  .section.katia-leaving.katia-leave-config{animation:katiaConfigOut 360ms var(--katia-motion-ease) both}
-  .section.katia-leaving.katia-leave-tutor{animation:katiaTutorOut 360ms var(--katia-motion-ease) both}
-  @keyframes katiaSkillsIn{0%{opacity:0;transform:perspective(1000px) rotateX(9deg) translateY(34px) scale(.97);filter:blur(6px)}70%{opacity:1;transform:perspective(1000px) rotateX(-1deg) translateY(-3px) scale(1.005);filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
-  @keyframes katiaSkillsOut{to{opacity:0;transform:perspective(1000px) rotateX(-7deg) translateY(-20px) scale(.97);filter:blur(5px)}}
-  @keyframes katiaStoreIn{0%{opacity:0;transform:scale(.91);clip-path:circle(12% at 50% 50%);filter:blur(7px)}100%{opacity:1;transform:scale(1);clip-path:circle(100% at 50% 50%);filter:blur(0)}}
-  @keyframes katiaStoreOut{to{opacity:0;transform:scale(.94);clip-path:circle(18% at 50% 50%);filter:blur(5px)}}
-  @keyframes katiaProfileIn{0%{opacity:0;transform:perspective(1000px) translateX(48px) rotateY(-7deg);filter:blur(5px)}100%{opacity:1;transform:none;filter:blur(0)}}
-  @keyframes katiaProfileOut{to{opacity:0;transform:perspective(1000px) translateX(-35px) rotateY(5deg);filter:blur(4px)}}
-  @keyframes katiaConfigIn{0%{opacity:0;transform:translateX(-42px) scale(.98);clip-path:inset(0 100% 0 0);filter:blur(5px)}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0);filter:blur(0)}}
-  @keyframes katiaConfigOut{to{opacity:0;transform:translateX(34px) scale(.98);clip-path:inset(0 0 0 100%);filter:blur(5px)}}
-  @keyframes katiaTutorIn{0%{opacity:0;transform:perspective(1100px) translateY(45px) rotateX(7deg);filter:blur(7px)}65%{opacity:1;transform:perspective(1100px) translateY(-4px) rotateX(-1deg);filter:blur(0)}100%{opacity:1;transform:none}}
-  @keyframes katiaTutorOut{to{opacity:0;transform:perspective(1100px) translateY(-28px) rotateX(-5deg);filter:blur(5px)}}
+  .section.active.katia-enter-skills{animation:katiaSkillsIn 420ms var(--katia-motion-ease) both}
+  .section.active.katia-enter-store{animation:katiaStoreIn 320ms var(--katia-motion-ease) both}
+  .section.active.katia-enter-profile{animation:katiaProfileIn 420ms var(--katia-motion-ease) both}
+  .section.active.katia-enter-config{animation:katiaConfigIn 420ms var(--katia-motion-ease) both}
+  .section.active.katia-enter-tutor{animation:katiaTutorIn 400ms var(--katia-motion-ease) both}
+  .section.katia-leaving.katia-leave-skills{animation:katiaSkillsOut 300ms var(--katia-motion-ease) both}
+  .section.katia-leaving.katia-leave-store{animation:katiaStoreOut 300ms var(--katia-motion-ease) both}
+  .section.katia-leaving.katia-leave-profile{animation:katiaProfileOut 300ms var(--katia-motion-ease) both}
+  .section.katia-leaving.katia-leave-config{animation:katiaConfigOut 300ms var(--katia-motion-ease) both}
+  .section.katia-leaving.katia-leave-tutor{animation:katiaTutorOut 300ms var(--katia-motion-ease) both}
+  @keyframes katiaSkillsIn{0%{opacity:0;transform:perspective(1000px) rotateX(9deg) translateY(34px) scale(.97);}70%{opacity:1;transform:perspective(1000px) rotateX(-1deg) translateY(-3px) scale(1.005);}100%{opacity:1;transform:none;}}
+  @keyframes katiaSkillsOut{to{opacity:0;transform:perspective(1000px) rotateX(-7deg) translateY(-20px) scale(.97);}}
+  @keyframes katiaStoreIn{0%{opacity:0;transform:scale(.91);}100%{opacity:1;transform:scale(1);}}
+  @keyframes katiaStoreOut{to{opacity:0;transform:scale(.94);}}
+  @keyframes katiaProfileIn{0%{opacity:0;transform:perspective(1000px) translateX(48px) rotateY(-7deg);}100%{opacity:1;transform:none;}}
+  @keyframes katiaProfileOut{to{opacity:0;transform:perspective(1000px) translateX(-35px) rotateY(5deg);}}
+  @keyframes katiaConfigIn{0%{opacity:0;transform:translateX(-42px) scale(.98);}100%{opacity:1;transform:none;}}
+  @keyframes katiaConfigOut{to{opacity:0;transform:translateX(34px) scale(.98);}}
+  @keyframes katiaTutorIn{0%{opacity:0;transform:perspective(1100px) translateY(45px) rotateX(7deg);}65%{opacity:1;transform:perspective(1100px) translateY(-4px) rotateX(-1deg);}100%{opacity:1;transform:none}}
+  @keyframes katiaTutorOut{to{opacity:0;transform:perspective(1100px) translateY(-28px) rotateX(-5deg);}}
 
   /* Memory, diary, likes and settings each get a distinct panel entrance. */
-  #overlay.open.katia-panel-settings .drawer{animation:katiaSettingsPanel 520ms var(--katia-motion-ease) both}
-  #overlay.open.katia-panel-memory .drawer{animation:katiaMemoryPanel 600ms var(--katia-motion-ease) both}
-  #overlay.open.katia-panel-diary .drawer{animation:katiaDiaryPanel 520ms var(--katia-motion-ease) both}
-  #overlay.open.katia-panel-likes .drawer{animation:katiaLikesPanel 560ms var(--katia-motion-ease) both}
-  @keyframes katiaSettingsPanel{0%{opacity:0;transform:perspective(900px) translateX(70px) rotateY(-9deg);filter:blur(7px)}100%{opacity:1;transform:none;filter:blur(0)}}
-  @keyframes katiaMemoryPanel{0%{opacity:0;transform:scale(.88);clip-path:circle(10% at 50% 50%);filter:blur(7px)}100%{opacity:1;transform:scale(1);clip-path:circle(100% at 50% 50%);filter:blur(0)}}
-  @keyframes katiaDiaryPanel{0%{opacity:0;transform:translateY(38px) rotateX(5deg);filter:blur(6px)}100%{opacity:1;transform:none;filter:blur(0)}}
-  @keyframes katiaLikesPanel{0%{opacity:0;transform:translateX(-55px) scale(.97);filter:blur(6px)}100%{opacity:1;transform:none;filter:blur(0)}}
+  #overlay.open.katia-panel-settings .drawer{animation:katiaSettingsPanel 420ms var(--katia-motion-ease) both}
+  #overlay.open.katia-panel-memory .drawer{animation:katiaMemoryPanel 320ms var(--katia-motion-ease) both}
+  #overlay.open.katia-panel-diary .drawer{animation:katiaDiaryPanel 420ms var(--katia-motion-ease) both}
+  #overlay.open.katia-panel-likes .drawer{animation:katiaLikesPanel 420ms var(--katia-motion-ease) both}
+  @keyframes katiaSettingsPanel{0%{opacity:0;transform:perspective(900px) translateX(70px) rotateY(-9deg);}100%{opacity:1;transform:none;}}
+  @keyframes katiaMemoryPanel{0%{opacity:0;transform:scale(.88);}100%{opacity:1;transform:scale(1);}}
+  @keyframes katiaDiaryPanel{0%{opacity:0;transform:translateY(38px) rotateX(5deg);}100%{opacity:1;transform:none;}}
+  @keyframes katiaLikesPanel{0%{opacity:0;transform:translateX(-55px) scale(.97);}100%{opacity:1;transform:none;}}
 }
 @media(prefers-reduced-motion:reduce){
-  .section[class*="katia-enter-"],.section[class*="katia-leave-"]{animation:none!important;clip-path:none!important}
+  .section[class*="katia-enter-"],.section[class*="katia-leave-"]{animation:none!important;}
 }
 
 @media(prefers-reduced-motion:no-preference){
-  .section.active.katia-chat-overlay-return{animation:katiaChatOverlayReturn 620ms var(--katia-motion-ease) both}
+  .section.active.katia-chat-overlay-return{animation:katiaChatOverlayReturn 400ms var(--katia-motion-ease) both}
   @keyframes katiaChatOverlayReturn{
-    0%{opacity:.55;transform:perspective(1100px) translateZ(-55px) scale(.96);filter:blur(4px)}
-    65%{opacity:1;transform:perspective(1100px) translateZ(8px) scale(1.006);filter:blur(0)}
-    100%{opacity:1;transform:none;filter:blur(0)}
+    0%{opacity:.55;transform:perspective(1100px) translateZ(-55px) scale(.96);}
+    65%{opacity:1;transform:perspective(1100px) translateZ(8px) scale(1.006);}
+    100%{opacity:1;transform:none;}
   }
   #overlay.open.katia-closing.katia-panel-settings .drawer,
   #overlay.open.katia-closing.katia-panel-memory .drawer,
   #overlay.open.katia-closing.katia-panel-diary .drawer,
-  #overlay.open.katia-closing.katia-panel-likes .drawer{animation:katiaPanelExit 340ms var(--katia-motion-ease) both}
-  @keyframes katiaPanelExit{to{opacity:0;transform:perspective(900px) translateX(45px) rotateY(5deg) scale(.97);filter:blur(5px)}}
+  #overlay.open.katia-closing.katia-panel-likes .drawer{animation:katiaPanelExit 280ms var(--katia-motion-ease) both}
+  @keyframes katiaPanelExit{to{opacity:0;transform:perspective(900px) translateX(45px) rotateY(5deg) scale(.97);}}
+}
+
+
+/* Mobile performance: animate only compositor-friendly properties. */
+@media (prefers-reduced-motion:no-preference){
+  .section.katia-leaving,
+  .section.active.katia-entering,
+  .section.active.katia-chat-return,
+  #overlay.open .drawer,
+  #officeOverlay.open .office-wrap{
+    will-change:transform,opacity;
+  }
 }
