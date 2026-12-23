@@ -137,3 +137,17 @@
 @media(prefers-reduced-motion:reduce){
   .section[class*="katia-enter-"],.section[class*="katia-leave-"]{animation:none!important;clip-path:none!important}
 }
+
+@media(prefers-reduced-motion:no-preference){
+  .section.active.katia-chat-overlay-return{animation:katiaChatOverlayReturn 620ms var(--katia-motion-ease) both}
+  @keyframes katiaChatOverlayReturn{
+    0%{opacity:.55;transform:perspective(1100px) translateZ(-55px) scale(.96);filter:blur(4px)}
+    65%{opacity:1;transform:perspective(1100px) translateZ(8px) scale(1.006);filter:blur(0)}
+    100%{opacity:1;transform:none;filter:blur(0)}
+  }
+  #overlay.open.katia-closing.katia-panel-settings .drawer,
+  #overlay.open.katia-closing.katia-panel-memory .drawer,
+  #overlay.open.katia-closing.katia-panel-diary .drawer,
+  #overlay.open.katia-closing.katia-panel-likes .drawer{animation:katiaPanelExit 340ms var(--katia-motion-ease) both}
+  @keyframes katiaPanelExit{to{opacity:0;transform:perspective(900px) translateX(45px) rotateY(5deg) scale(.97);filter:blur(5px)}}
+}
