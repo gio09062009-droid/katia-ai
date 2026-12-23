@@ -99,3 +99,41 @@
   #overlay.open .drawer,#officeOverlay.open .office-wrap{animation:none!important;filter:none!important;transform:none!important}
   button.katia-motion-ready{transition:none!important}
 }
+
+
+/* Section-specific identities: each destination gets its own cinematic language. */
+@media(prefers-reduced-motion:no-preference){
+  .section.active.katia-enter-skills{animation:katiaSkillsIn 560ms var(--katia-motion-ease) both}
+  .section.active.katia-enter-store{animation:katiaStoreIn 600ms var(--katia-motion-ease) both}
+  .section.active.katia-enter-profile{animation:katiaProfileIn 540ms var(--katia-motion-ease) both}
+  .section.active.katia-enter-config{animation:katiaConfigIn 560ms var(--katia-motion-ease) both}
+  .section.active.katia-enter-tutor{animation:katiaTutorIn 620ms var(--katia-motion-ease) both}
+  .section.katia-leaving.katia-leave-skills{animation:katiaSkillsOut 360ms var(--katia-motion-ease) both}
+  .section.katia-leaving.katia-leave-store{animation:katiaStoreOut 360ms var(--katia-motion-ease) both}
+  .section.katia-leaving.katia-leave-profile{animation:katiaProfileOut 360ms var(--katia-motion-ease) both}
+  .section.katia-leaving.katia-leave-config{animation:katiaConfigOut 360ms var(--katia-motion-ease) both}
+  .section.katia-leaving.katia-leave-tutor{animation:katiaTutorOut 360ms var(--katia-motion-ease) both}
+  @keyframes katiaSkillsIn{0%{opacity:0;transform:perspective(1000px) rotateX(9deg) translateY(34px) scale(.97);filter:blur(6px)}70%{opacity:1;transform:perspective(1000px) rotateX(-1deg) translateY(-3px) scale(1.005);filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
+  @keyframes katiaSkillsOut{to{opacity:0;transform:perspective(1000px) rotateX(-7deg) translateY(-20px) scale(.97);filter:blur(5px)}}
+  @keyframes katiaStoreIn{0%{opacity:0;transform:scale(.91);clip-path:circle(12% at 50% 50%);filter:blur(7px)}100%{opacity:1;transform:scale(1);clip-path:circle(100% at 50% 50%);filter:blur(0)}}
+  @keyframes katiaStoreOut{to{opacity:0;transform:scale(.94);clip-path:circle(18% at 50% 50%);filter:blur(5px)}}
+  @keyframes katiaProfileIn{0%{opacity:0;transform:perspective(1000px) translateX(48px) rotateY(-7deg);filter:blur(5px)}100%{opacity:1;transform:none;filter:blur(0)}}
+  @keyframes katiaProfileOut{to{opacity:0;transform:perspective(1000px) translateX(-35px) rotateY(5deg);filter:blur(4px)}}
+  @keyframes katiaConfigIn{0%{opacity:0;transform:translateX(-42px) scale(.98);clip-path:inset(0 100% 0 0);filter:blur(5px)}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0);filter:blur(0)}}
+  @keyframes katiaConfigOut{to{opacity:0;transform:translateX(34px) scale(.98);clip-path:inset(0 0 0 100%);filter:blur(5px)}}
+  @keyframes katiaTutorIn{0%{opacity:0;transform:perspective(1100px) translateY(45px) rotateX(7deg);filter:blur(7px)}65%{opacity:1;transform:perspective(1100px) translateY(-4px) rotateX(-1deg);filter:blur(0)}100%{opacity:1;transform:none}}
+  @keyframes katiaTutorOut{to{opacity:0;transform:perspective(1100px) translateY(-28px) rotateX(-5deg);filter:blur(5px)}}
+
+  /* Memory, diary, likes and settings each get a distinct panel entrance. */
+  #overlay.open.katia-panel-settings .drawer{animation:katiaSettingsPanel 520ms var(--katia-motion-ease) both}
+  #overlay.open.katia-panel-memory .drawer{animation:katiaMemoryPanel 600ms var(--katia-motion-ease) both}
+  #overlay.open.katia-panel-diary .drawer{animation:katiaDiaryPanel 520ms var(--katia-motion-ease) both}
+  #overlay.open.katia-panel-likes .drawer{animation:katiaLikesPanel 560ms var(--katia-motion-ease) both}
+  @keyframes katiaSettingsPanel{0%{opacity:0;transform:perspective(900px) translateX(70px) rotateY(-9deg);filter:blur(7px)}100%{opacity:1;transform:none;filter:blur(0)}}
+  @keyframes katiaMemoryPanel{0%{opacity:0;transform:scale(.88);clip-path:circle(10% at 50% 50%);filter:blur(7px)}100%{opacity:1;transform:scale(1);clip-path:circle(100% at 50% 50%);filter:blur(0)}}
+  @keyframes katiaDiaryPanel{0%{opacity:0;transform:translateY(38px) rotateX(5deg);filter:blur(6px)}100%{opacity:1;transform:none;filter:blur(0)}}
+  @keyframes katiaLikesPanel{0%{opacity:0;transform:translateX(-55px) scale(.97);filter:blur(6px)}100%{opacity:1;transform:none;filter:blur(0)}}
+}
+@media(prefers-reduced-motion:reduce){
+  .section[class*="katia-enter-"],.section[class*="katia-leave-"]{animation:none!important;clip-path:none!important}
+}
