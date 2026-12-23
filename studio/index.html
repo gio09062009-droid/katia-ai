@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10121b">
+  <title>Katya 3D Studio · Prototipo</title>
+  <link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-link" href="../index.html" aria-label="Volver a Katya">← Katya</a>
+    <div class="brand">
+      <span class="brand-mark">K</span>
+      <div><strong>Katya 3D Studio</strong><small>Laboratorio de creación</small></div>
+    </div>
+    <span class="prototype-tag">PROTOTIPO</span>
+  </header>
+
+  <main class="workspace">
+    <section class="viewport-panel" aria-label="Visor de modelos 3D">
+      <div class="viewport-heading">
+        <div><span class="eyebrow">ESCENA ACTUAL</span><h1>Espacio de creación</h1></div>
+        <span id="engineStatus" class="status">Iniciando motor…</span>
+      </div>
+      <div id="viewport" class="viewport">
+        <div id="loading" class="loading">Preparando visor 3D…</div>
+        <div class="viewport-hint">Arrastrá para girar · Pellizcá o usá la rueda para acercar</div>
+      </div>
+      <div class="viewport-actions">
+        <button id="resetView" class="button secondary" type="button">Restablecer vista</button>
+        <button id="createDemo" class="button primary" type="button">Crear personaje de prueba</button>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="panel-section">
+        <span class="eyebrow">ASISTENTE DE MODELADO</span>
+        <h2>¿Qué vamos a crear?</h2>
+        <p>Esta primera versión comprueba el motor 3D y sus controles. La generación mediante IA todavía no está conectada.</p>
+        <label for="modelPrompt">Descripción del modelo</label>
+        <textarea id="modelPrompt" rows="4" placeholder="Ej.: un personaje cartoon con cabello corto y una chaqueta…"></textarea>
+        <button id="sendPrompt" class="button primary full" type="button" disabled>La IA se conectará en otra fase</button>
+        <p class="small-note">No se envía ni se guarda esta descripción en esta demo.</p>
+      </div>
+      <div class="panel-section">
+        <span class="eyebrow">ESTADO REAL</span>
+        <ul class="status-list">
+          <li><span class="dot done"></span> Visor Three.js</li>
+          <li><span class="dot done"></span> Controles de cámara</li>
+          <li><span class="dot done"></span> Geometría procedural básica</li>
+          <li><span class="dot pending"></span> Generación con IA</li>
+          <li><span class="dot pending"></span> Guardado de proyectos</li>
+          <li><span class="dot pending"></span> Integración con Blender</li>
+        </ul>
+      </div>
+      <div class="panel-section note-panel">
+        <strong>Una base honesta</strong>
+        <p>El personaje de prueba está construido con formas geométricas. Todavía no es un modelo detallado ni una creación generada por IA.</p>
+      </div>
+    </aside>
+  </main>
+  <script type="module" src="./studio.js"></script>
+</body>
+</html>
