@@ -88,6 +88,13 @@
     const timer = window.setTimeout(() => {
       overlay.classList.remove("katia-closing","katia-opening");
       original.apply(window,args);
+      const chat = document.getElementById("section-chat");
+      if (chat && chat.classList.contains("active")) {
+        chat.classList.remove("katia-chat-overlay-return");
+        void chat.offsetWidth;
+        chat.classList.add("katia-chat-overlay-return");
+        window.setTimeout(() => chat.classList.remove("katia-chat-overlay-return"), 660);
+      }
       closeTimers.delete(overlay);
     }, 350);
     closeTimers.set(overlay,timer);
