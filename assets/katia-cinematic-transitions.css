@@ -163,3 +163,60 @@
     will-change:transform,opacity;
   }
 }
+
+
+/* ===== PERFORMANCE POLISH · ALL CINEMATIC MOTION ===== */
+@media (prefers-reduced-motion:no-preference) {
+  /* Avoid animating expensive paint effects; keep the 3D feel in transforms. */
+  button.katia-motion-ready {
+    transition: transform 150ms cubic-bezier(.2,.8,.2,1);
+    transform-style:flat;
+  }
+  button.katia-motion-ready::after { display:none; }
+  button.katia-motion-ready.katia-pressed {
+    filter:none;
+    box-shadow:none;
+    transform:translateY(1px) scale(.975);
+  }
+  .section.katia-leaving,
+  .section.active.katia-entering,
+  .section.active.katia-chat-return,
+  .section.active.katia-chat-overlay-return,
+  #overlay.open .drawer,
+  #officeOverlay.open .office-wrap {
+    backface-visibility:hidden;
+  }
+}
+
+/* Smaller screens: shorter motion, fewer 3D calculations, no decorative glow. */
+@media (max-width:760px) and (prefers-reduced-motion:no-preference) {
+  :root { --katia-motion-duration:260ms; }
+  button.katia-motion-ready { transition-duration:120ms; }
+  .section.katia-leaving,
+  .section.active.katia-entering,
+  .section.active.katia-chat-return,
+  .section.active.katia-chat-overlay-return { animation-duration:280ms !important; }
+  .section.active[class*="katia-enter-"] { animation-duration:280ms !important; }
+  .section.katia-leaving[class*="katia-leave-"] { animation-duration:240ms !important; }
+  #overlay.open .drawer,
+  #officeOverlay.open .office-wrap { animation-duration:280ms !important; }
+  #overlay.open.katia-closing .drawer,
+  #officeOverlay.open.katia-closing .office-wrap { animation-duration:220ms !important; }
+  #overlay.open.katia-panel-settings .drawer,
+  #overlay.open.katia-panel-memory .drawer,
+  #overlay.open.katia-panel-diary .drawer,
+  #overlay.open.katia-panel-likes .drawer { animation-duration:280ms !important; }
+  #overlay.open.katia-closing.katia-panel-settings .drawer,
+  #overlay.open.katia-closing.katia-panel-memory .drawer,
+  #overlay.open.katia-closing.katia-panel-diary .drawer,
+  #overlay.open.katia-closing.katia-panel-likes .drawer { animation-duration:220ms !important; }
+  .katia-avatar-wrap { animation-duration:5.5s; }
+  .katia-avatar { transition:transform 180ms ease; }
+  .katia-avatar.speaking { animation:katiaTalkLite 420ms ease-in-out infinite alternate; filter:none; }
+  @keyframes katiaTalkLite { to { transform:scale(1.018); } }
+}
+
+/* Static fallback when the device requests reduced motion. */
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; }
+}
