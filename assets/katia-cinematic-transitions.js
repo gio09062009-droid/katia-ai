@@ -7,12 +7,17 @@
 
   const reducedMotion = () => window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const duration = reducedMotion() ? 0 : 470;
+  const duration = reducedMotion() ? 0 : 300;
   let navigationBusy = false;
   let closeTimers = new WeakMap();
 
   function markButtons(root=document) {
-    root.querySelectorAll("button").forEach(button => button.classList.add("katia-motion-ready"));
+    if (root.nodeType === 1 && root.matches("button")) {
+      root.classList.add("katia-motion-ready");
+    }
+    if (root.querySelectorAll) {
+      root.querySelectorAll("button").forEach(button => button.classList.add("katia-motion-ready"));
+    }
   }
 
   function bindButtonFeedback() {
@@ -56,7 +61,7 @@
         current.classList.remove("katia-leaving","katia-leave-" + currentKey);
         next.classList.remove("katia-entering","katia-chat-return","katia-enter-" + name);
         navigationBusy = false;
-      }, returning ? 650 : 550);
+      }, returning ? 490 : 440);
     }, duration ? 360 : 0);
   }
 
@@ -138,7 +143,13 @@
     markButtons();
     bindButtonFeedback();
     installWrappers();
-    const observer = new MutationObserver(() => markButtons());
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType === 1) markButtons(node);
+        }
+      }
+    });
     observer.observe(document.body,{childList:true,subtree:true});
   }
 
