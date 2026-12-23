@@ -7,7 +7,8 @@
 
   const reducedMotion = () => window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const isSmallScreen = () => window.matchMedia && window.matchMedia("(max-width:760px)").matches;\n  const exitDuration = () => reducedMotion() ? 0 : (isSmallScreen() ? 280 : 320);\n  const enterDuration = returning => reducedMotion() ? 0 : (isSmallScreen() ? 280 : (returning ? 490 : 440));
+  const isSmallScreen = () => window.matchMedia && window.matchMedia("(max-width:760px)").matches;
+  const exitDuration = () => reducedMotion() ? 0 : (isSmallScreen() ? 280 : 320);\n  const enterDuration = returning => reducedMotion() ? 0 : (isSmallScreen() ? 280 : (returning ? 490 : 440));
   let navigationBusy = false;
   let closeTimers = new WeakMap();
 
