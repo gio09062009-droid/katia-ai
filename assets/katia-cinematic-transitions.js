@@ -43,16 +43,18 @@
     navigationBusy = true;
 
     const returning = name === "chat" && current.id !== "section-chat";
+    const currentKey = current.id.replace("section-","");
     current.classList.remove("katia-entering","katia-chat-return","katia-leaving");
-    current.classList.add("katia-leaving");
+    current.classList.add("katia-leaving","katia-leave-" + currentKey);
 
     window.setTimeout(() => {
       original.apply(window, args);
       next.classList.remove("katia-leaving","katia-entering","katia-chat-return");
       next.classList.add(returning ? "katia-chat-return" : "katia-entering");
+      if (!returning) next.classList.add("katia-enter-" + name);
       window.setTimeout(() => {
-        current.classList.remove("katia-leaving");
-        next.classList.remove("katia-entering","katia-chat-return");
+        current.classList.remove("katia-leaving","katia-leave-" + currentKey);
+        next.classList.remove("katia-entering","katia-chat-return","katia-enter-" + name);
         navigationBusy = false;
       }, returning ? 650 : 550);
     }, duration ? 360 : 0);
@@ -62,6 +64,10 @@
     const overlay = document.getElementById(id);
     if (!overlay) return original.apply(window,args);
     overlay.classList.remove("katia-closing");
+    if (id === "overlay" && args[0]) {
+      [...overlay.classList].filter(c => c.startsWith("katia-panel-")).forEach(c => overlay.classList.remove(c));
+      overlay.classList.add("katia-panel-" + String(args[0]).replace(/[^a-z0-9_-]/gi,"").toLowerCase());
+    }
     original.apply(window,args);
     if (!reducedMotion()) {
       overlay.classList.remove("katia-opening");
