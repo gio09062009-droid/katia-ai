@@ -7,7 +7,7 @@
 
   const reducedMotion = () => window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const duration = reducedMotion() ? 0 : 300;
+  const isSmallScreen = () => window.matchMedia && window.matchMedia("(max-width:760px)").matches;\n  const exitDuration = () => reducedMotion() ? 0 : (isSmallScreen() ? 280 : 320);\n  const enterDuration = returning => reducedMotion() ? 0 : (isSmallScreen() ? 280 : (returning ? 490 : 440));
   let navigationBusy = false;
   let closeTimers = new WeakMap();
 
@@ -61,8 +61,8 @@
         current.classList.remove("katia-leaving","katia-leave-" + currentKey);
         next.classList.remove("katia-entering","katia-chat-return","katia-enter-" + name);
         navigationBusy = false;
-      }, returning ? 490 : 440);
-    }, duration ? 360 : 0);
+      }, enterDuration(returning));
+    }, exitDuration());
   }
 
   function animateOverlayOpen(id, original, args) {
@@ -101,7 +101,7 @@
         window.setTimeout(() => chat.classList.remove("katia-chat-overlay-return"), 660);
       }
       closeTimers.delete(overlay);
-    }, 350);
+    }, isSmallScreen() ? 220 : 280);
     closeTimers.set(overlay,timer);
   }
 
