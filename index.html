@@ -1347,10 +1347,19 @@ async function memoryApi(path,options={}){
  if(options.body)headers["Content-Type"]="application/json";
  const response=await fetch(KATIA_MEMORY_API+path,{...options,headers});
  const data=await response.json().catch(()=>({}));
+ if(response.status===401&&token){
+  localStorage.removeItem(STORAGE.memoryToken);
+  localStorage.setItem("katia_memory_repair_required_v1","yes");
+  throw new Error("UNAUTHORIZED: La sesión fue revocada o venció. No se creará otro perfil automáticamente.");
+ }
  if(!response.ok)throw new Error(data.error||("Memory API: "+response.status));
  return data;
 }
+let pendingLegacyMemories=[];
 async function crearSesionMemoria(){
+ if(localStorage.getItem("katia_memory_repair_required_v1")==="yes"){
+  throw new Error("La sesión de memoria necesita volver a vincularse desde Android o web.");
+ }
  const data=await memoryApi("/v1/session",{method:"POST"});
  if(!data.token)throw new Error("No se recibió la sesión de memoria.");
  localStorage.setItem(STORAGE.memoryToken,data.token);
@@ -1359,35 +1368,99 @@ async function crearSesionMemoria(){
 async function sincronizarMemoriasRemotas(){
  try{
   if(!localStorage.getItem(STORAGE.memoryToken))await crearSesionMemoria();
-  let data;
-  try{data=await memoryApi("/v1/memories",{method:"GET"});}
-  catch(error){
-   if(String(error.message).includes("UNAUTHORIZED")){
-    localStorage.removeItem(STORAGE.memoryToken);
-    await crearSesionMemoria();
-    data=await memoryApi("/v1/memories",{method:"GET"});
-   }else throw error;
-  }
-  let records=Array.isArray(data.memories)?data.memories:[];
+  const data=await memoryApi("/v1/memories",{method:"GET"});
+  const records=Array.isArray(data.memories)?data.memories:[];
   const localCopy=Array.isArray(memorias)?memorias.slice():[];
   const migrated=localStorage.getItem("katia_memory_migration_v1")==="done";
-  if(!migrated&&localCopy.length){
-   const known=new Set(records.map(item=>item.content));
-   for(const content of localCopy){
-    if(known.has(content))continue;
-    const saved=await memoryApi("/v1/memories",{method:"POST",body:JSON.stringify({content,category:"legacy_import"})});
-    if(saved.memory){records.push(saved.memory);known.add(content);}
-   }
-   localStorage.setItem("katia_memory_migration_v1","done");
-  }
+  if(!migrated&&localCopy.length)pendingLegacyMemories=localCopy;
   memorias=records.map(item=>item.content);
   remoteMemoryRecords=records;
   guardar(STORAGE.memories,memorias);
   actualizarPerfil();
   mostrarMemorias();
+  renderImportacionMemoriasLocales();
  }catch(error){
-  console.warn("La memoria en la nube no está disponible; se conserva la memoria local.",error);
+  if(String(error.message).includes("UNAUTHORIZED")||String(error.message).includes("401")){
+   localStorage.removeItem(STORAGE.memoryToken);
+   localStorage.setItem("katia_memory_repair_required_v1","yes");
+   console.warn("La sesión fue rechazada. No se creó otro perfil automáticamente.",error);
+  }else{
+   console.warn("La memoria en la nube no está disponible; se conserva la memoria local.",error);
+  }
+  renderImportacionMemoriasLocales();
  }
+}
+async function importarMemoriasLocales(){
+ const pendientes=pendingLegacyMemories.slice();
+ if(!pendientes.length)return;
+ if(!confirm("¿Importar "+pendientes.length+" recuerdos locales a la memoria compartida? Los recuerdos locales no se borrarán."))return;
+ try{
+  const data=await memoryApi("/v1/memories",{method:"GET"});
+  const records=Array.isArray(data.memories)?data.memories:[];
+  const known=new Set(records.map(x=>String(x.content||"").trim().toLowerCase().replace(/\\s+/g," ")));
+  for(const content of pendientes){
+   const normalized=String(content).trim().toLowerCase().replace(/\\s+/g," ");
+   if(!normalized||known.has(normalized))continue;
+   const saved=await memoryApi("/v1/memories",{method:"POST",body:JSON.stringify({content,category:"legacy_import"})});
+   if(saved.memory){records.push(saved.memory);known.add(normalized);}
+  }
+  localStorage.setItem("katia_memory_migration_v1","done");
+  pendingLegacyMemories=[];
+  memorias=records.map(x=>x.content);
+  remoteMemoryRecords=records;
+  guardar(STORAGE.memories,memorias);
+  mostrarMemorias();actualizarPerfil();renderImportacionMemoriasLocales();
+  alert("Importación terminada. No se borró la copia local.");
+ }catch(error){alert("No se pudo completar la importación: "+error.message);}
+}
+function renderImportacionMemoriasLocales(){
+ const el=document.getElementById("legacyMemoryImport");
+ if(!el)return;
+ el.innerHTML="";
+ if(!pendingLegacyMemories.length)return;
+ const p=document.createElement("p");
+ p.textContent="Hay "+pendingLegacyMemories.length+" recuerdos guardados solo en este navegador.";
+ const b=document.createElement("button");
+ b.className="action";b.textContent="Revisar e importar recuerdos";
+ b.onclick=importarMemoriasLocales;
+ el.append(p,b);
+}
+async function generarCodigoEmparejamiento(){
+ const box=document.getElementById("pairingCodeBox");
+ if(!box)return;
+ box.textContent="Generando código seguro…";
+ try{
+  const data=await memoryApi("/v1/pairings",{method:"POST",body:JSON.stringify({})});
+  box.innerHTML="";
+  const label=document.createElement("p");label.textContent="Código temporal (vence en 5 minutos):";
+  const code=document.createElement("strong");code.textContent=data.code||"";
+  code.style.cssText="display:block;font-size:22px;letter-spacing:2px;word-break:break-all;padding:10px 0";
+  const copy=document.createElement("button");copy.className="tool-btn";copy.textContent="Copiar código";
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(data.code);copy.textContent="Copiado";}catch(_){alert("No se pudo copiar. Seleccioná el código manualmente.");}};
+  box.append(label,code,copy);
+ }catch(error){box.textContent="No se pudo generar el código: "+error.message;}
+}
+async function cargarDispositivosEmparejados(){
+ const box=document.getElementById("pairedDevices");
+ if(!box)return;
+ box.textContent="Cargando dispositivos…";
+ try{
+  const data=await memoryApi("/v1/devices",{method:"GET"});
+  box.innerHTML="<h3>Dispositivos vinculados</h3>";
+  (data.devices||[]).filter(d=>!d.revoked_at).forEach(device=>{
+   const row=document.createElement("div");row.style.cssText="padding:9px 0;border-bottom:1px solid #ffffff22";
+   const name=document.createElement("span");name.textContent=(device.device_name||"Dispositivo")+" · "+(device.platform||"");
+   const revoke=document.createElement("button");revoke.className="tool-btn";revoke.textContent="Revocar";revoke.style.marginLeft="10px";
+   revoke.onclick=()=>revocarDispositivoEmparejado(device.device_id,device.device_name);
+   row.append(name,revoke);box.appendChild(row);
+  });
+  if(!(data.devices||[]).some(d=>!d.revoked_at)){const empty=document.createElement("p");empty.textContent="Todavía no hay otros dispositivos vinculados.";box.appendChild(empty);}
+ }catch(error){box.textContent="No se pudieron cargar los dispositivos: "+error.message;}
+}
+async function revocarDispositivoEmparejado(id,name){
+ if(!confirm("¿Revocar el acceso de "+(name||"este dispositivo")+"? Sus recuerdos no se borrarán."))return;
+ try{await memoryApi("/v1/devices/"+encodeURIComponent(id),{method:"DELETE"});await cargarDispositivosEmparejados();}
+ catch(error){alert("No se pudo revocar el dispositivo: "+error.message);}
 }
 async function eliminarMemoria(index){
  const record=remoteMemoryRecords[index];
@@ -1872,8 +1945,17 @@ function abrirMemoria(){
  <p>🧠 Recuerdos guardados de Katia.</p>
  <textarea id="memoryInput" aria-label="Nuevo recuerdo para Katia" placeholder="Escribí algo que Katia debería recordar..."></textarea>
  <button class="action" onclick="guardarMemoria()">Guardar recuerdo</button>
+ <hr style="border-color:#ffffff22;margin:18px 0">
+ <h3>Vincular Android</h3>
+ <p class="small-note">Generá un código de un solo uso. Vence en 5 minutos.</p>
+ <button class="action" onclick="generarCodigoEmparejamiento()">Generar código de vinculación</button>
+ <div id="pairingCodeBox"></div>
+ <div id="pairedDevices"></div>
+ <div id="legacyMemoryImport"></div>
  <div id="memoryList"></div>`;
  mostrarMemorias();
+ renderImportacionMemoriasLocales();
+ cargarDispositivosEmparejados();
 }
 async function guardarMemoria(){
  const input=document.getElementById("memoryInput");
