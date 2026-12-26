@@ -1347,6 +1347,11 @@ async function memoryApi(path,options={}){
  if(options.body)headers["Content-Type"]="application/json";
  const response=await fetch(KATIA_MEMORY_API+path,{...options,headers});
  const data=await response.json().catch(()=>({}));
+ if(response.status===401&&token){
+  localStorage.removeItem(STORAGE.memoryToken);
+  localStorage.setItem("katia_memory_repair_required_v1","yes");
+  throw new Error("UNAUTHORIZED: La sesión fue revocada o venció. No se creará otro perfil automáticamente.");
+ }
  if(!response.ok)throw new Error(data.error||("Memory API: "+response.status));
  return data;
 }
