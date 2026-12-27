@@ -94,7 +94,7 @@
       .katia-avatar-wrap.katia-livliv-ready.katia-avatar-draggable{
         position:fixed!important;left:var(--katia-avatar-x,72px)!important;top:var(--katia-avatar-y,68px)!important;
         right:auto!important;bottom:auto!important;width:var(--katia-avatar-size,96px)!important;
-        height:calc(var(--katia-avatar-size,96px)*1.19)!important;max-width:none!important;max-height:none!important;
+        height:var(--katia-avatar-height,114px)!important;max-width:none!important;max-height:none!important;
         margin:0!important;z-index:60!important;animation:none!important;transform:none!important;
         pointer-events:auto!important;cursor:grab!important;touch-action:none!important;user-select:none!important;
       }
@@ -144,6 +144,7 @@
     wrap.style.setProperty("--katia-avatar-x", avatarLayout.x + "px");
     wrap.style.setProperty("--katia-avatar-y", avatarLayout.y + "px");
     wrap.style.setProperty("--katia-avatar-size", avatarLayout.size + "px");
+    wrap.style.setProperty("--katia-avatar-height", (avatarLayout.size * 1.19) + "px");
   }
 
   function changeAvatarSize(amount) {
