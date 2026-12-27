@@ -91,15 +91,15 @@
       @media(max-width:760px){.katia-avatar-wrap.katia-livliv-ready{width:min(260px,76vw);height:300px}}
       @media(prefers-reduced-motion:reduce){.katia-avatar-wrap.katia-livliv-ready{animation:none}}
       /* LivLiv es flotante, arrastrable y redimensionable en móvil y escritorio. */
-      .katia-avatar-wrap.katia-avatar-draggable{
+      .katia-avatar-wrap.katia-livliv-ready.katia-avatar-draggable{
         position:fixed!important;left:var(--katia-avatar-x,72px)!important;top:var(--katia-avatar-y,68px)!important;
         right:auto!important;bottom:auto!important;width:var(--katia-avatar-size,96px)!important;
         height:calc(var(--katia-avatar-size,96px)*1.19)!important;max-width:none!important;max-height:none!important;
         margin:0!important;z-index:60!important;animation:none!important;transform:none!important;
         pointer-events:auto!important;cursor:grab!important;touch-action:none!important;user-select:none!important;
       }
-      .katia-avatar-wrap.katia-avatar-draggable:active{cursor:grabbing!important}
-      .katia-avatar-wrap.katia-avatar-draggable:before,.katia-avatar-wrap.katia-avatar-draggable:after{display:none!important}
+      .katia-avatar-wrap.katia-livliv-ready.katia-avatar-draggable:active{cursor:grabbing!important}
+      .katia-avatar-wrap.katia-livliv-ready.katia-avatar-draggable:before,.katia-avatar-wrap.katia-livliv-ready.katia-avatar-draggable:after{display:none!important}
       #katiaLivLivCanvas{pointer-events:none!important;touch-action:none!important}
       .katia-avatar-tools{position:absolute!important;top:-12px!important;right:-12px!important;z-index:3!important;display:flex!important;gap:4px!important;opacity:.92}
       .katia-avatar-tools button{width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important;padding:0!important;border:1px solid #c4a0e8!important;border-radius:50%!important;background:#21152f!important;color:#fff!important;font:700 16px/1 sans-serif!important;box-shadow:0 2px 8px #0005!important;touch-action:manipulation!important;cursor:pointer!important}
@@ -109,7 +109,7 @@
         .orb-area{width:0!important;height:0!important;min-height:0!important;max-height:0!important;overflow:visible!important}
         .chat-top,.composer{position:relative;z-index:46}
       }
-      @media(prefers-reduced-motion:reduce){.katia-avatar-wrap.katia-avatar-draggable{animation:none!important}}
+      @media(prefers-reduced-motion:reduce){.katia-avatar-wrap.katia-livliv-ready.katia-avatar-draggable{animation:none!important}}
     `;
     document.head.appendChild(style);
   }
