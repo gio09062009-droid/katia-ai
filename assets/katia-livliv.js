@@ -90,17 +90,129 @@
       .katia-livliv-label{font-size:10px;color:#917ca4;text-align:center;margin-top:9px}
       @media(max-width:760px){.katia-avatar-wrap.katia-livliv-ready{width:min(260px,76vw);height:300px}}
       @media(prefers-reduced-motion:reduce){.katia-avatar-wrap.katia-livliv-ready{animation:none}}
-      /* En móvil, LivLiv queda flotando en la esquina inferior izquierda. */
+      /* LivLiv es flotante, arrastrable y redimensionable en móvil y escritorio. */
+      .katia-avatar-wrap.katia-livliv-ready.katia-avatar-draggable{
+        position:fixed!important;left:var(--katia-avatar-x,72px)!important;top:var(--katia-avatar-y,68px)!important;
+        right:auto!important;bottom:auto!important;width:var(--katia-avatar-size,96px)!important;
+        height:var(--katia-avatar-height,114px)!important;max-width:none!important;max-height:none!important;
+        margin:0!important;z-index:60!important;animation:none!important;transform:none!important;
+        pointer-events:auto!important;cursor:grab!important;touch-action:none!important;user-select:none!important;
+      }
+      .katia-avatar-wrap.katia-livliv-ready.katia-avatar-draggable:active{cursor:grabbing!important}
+      .katia-avatar-wrap.katia-livliv-ready.katia-avatar-draggable:before,.katia-avatar-wrap.katia-livliv-ready.katia-avatar-draggable:after{display:none!important}
+      #katiaLivLivCanvas{pointer-events:none!important;touch-action:none!important}
+      .katia-avatar-tools{position:absolute!important;top:-12px!important;right:-12px!important;z-index:3!important;display:flex!important;gap:4px!important;opacity:.92}
+      .katia-avatar-tools button{width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important;padding:0!important;border:1px solid #c4a0e8!important;border-radius:50%!important;background:#21152f!important;color:#fff!important;font:700 16px/1 sans-serif!important;box-shadow:0 2px 8px #0005!important;touch-action:manipulation!important;cursor:pointer!important}
+      .katia-avatar-tools button:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
       @media(max-width:760px){
         .left{height:68px!important;min-height:68px!important;max-height:68px!important;grid-template-columns:0 minmax(0,1fr)!important;grid-template-rows:1fr auto!important;column-gap:0!important}
         .orb-area{width:0!important;height:0!important;min-height:0!important;max-height:0!important;overflow:visible!important}
-        .katia-avatar-wrap{position:fixed!important;left:72px!important;top:68px!important;bottom:auto!important;z-index:45!important;width:31px!important;height:37px!important;max-width:31px!important;max-height:37px!important;margin:0!important;animation:none!important;pointer-events:none!important}
-        .katia-avatar-wrap:before,.katia-avatar-wrap:after{display:none!important}
-        #katiaLivLivCanvas{pointer-events:none!important}
         .chat-top,.composer{position:relative;z-index:46}
       }
+      @media(prefers-reduced-motion:reduce){.katia-avatar-wrap.katia-livliv-ready.katia-avatar-draggable{animation:none!important}}
     `;
     document.head.appendChild(style);
+  }
+
+  const LAYOUT_KEY = "katia_livliv_layout_v1";
+  let avatarLayout = null;
+  let dragState = null;
+
+  function defaultAvatarLayout() {
+    const size = window.innerWidth <= 760 ? 96 : 150;
+    return { x: window.innerWidth <= 760 ? 72 : 24, y: window.innerWidth <= 760 ? 68 : 112, size };
+  }
+
+  function clampAvatarLayout(layout) {
+    const size = Math.max(48, Math.min(320, Number(layout.size) || 96));
+    const height = size * 1.19;
+    return {
+      x: Math.max(0, Math.min(window.innerWidth - size, Number(layout.x) || 0)),
+      y: Math.max(0, Math.min(window.innerHeight - height, Number(layout.y) || 0)),
+      size
+    };
+  }
+
+  function saveAvatarLayout() {
+    try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(avatarLayout)); } catch (_) {}
+  }
+
+  function applyAvatarLayout() {
+    const wrap = document.querySelector(".katia-avatar-wrap");
+    if (!wrap || !avatarLayout) return;
+    avatarLayout = clampAvatarLayout(avatarLayout);
+    wrap.style.setProperty("--katia-avatar-x", avatarLayout.x + "px");
+    wrap.style.setProperty("--katia-avatar-y", avatarLayout.y + "px");
+    wrap.style.setProperty("--katia-avatar-size", avatarLayout.size + "px");
+    wrap.style.setProperty("--katia-avatar-height", (avatarLayout.size * 1.19) + "px");
+  }
+
+  function changeAvatarSize(amount) {
+    if (!avatarLayout) return;
+    avatarLayout.size = Math.max(48, Math.min(320, avatarLayout.size + amount));
+    applyAvatarLayout();
+    saveAvatarLayout();
+  }
+
+  function resetAvatarLayout() {
+    avatarLayout = defaultAvatarLayout();
+    applyAvatarLayout();
+    saveAvatarLayout();
+  }
+
+  function enableAvatarDragging(wrap) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "null");
+      avatarLayout = saved && Number.isFinite(Number(saved.x)) && Number.isFinite(Number(saved.y))
+        ? { x: Number(saved.x), y: Number(saved.y), size: Number(saved.size) || 96 }
+        : defaultAvatarLayout();
+    } catch (_) { avatarLayout = defaultAvatarLayout(); }
+    wrap.classList.add("katia-avatar-draggable");
+    applyAvatarLayout();
+
+    wrap.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".katia-avatar-tools") || event.button > 0) return;
+      dragState = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, x: avatarLayout.x, y: avatarLayout.y };
+      try { wrap.setPointerCapture(event.pointerId); } catch (_) {}
+      event.preventDefault();
+    });
+    wrap.addEventListener("pointermove", (event) => {
+      if (!dragState || dragState.pointerId !== event.pointerId) return;
+      avatarLayout.x = dragState.x + event.clientX - dragState.startX;
+      avatarLayout.y = dragState.y + event.clientY - dragState.startY;
+      applyAvatarLayout();
+    });
+    const finishDrag = (event) => {
+      if (!dragState || dragState.pointerId !== event.pointerId) return;
+      dragState = null;
+      saveAvatarLayout();
+    };
+    wrap.addEventListener("pointerup", finishDrag);
+    wrap.addEventListener("pointercancel", finishDrag);
+    window.addEventListener("resize", () => { applyAvatarLayout(); saveAvatarLayout(); });
+  }
+
+  function addAvatarTools(wrap) {
+    if (wrap.querySelector(".katia-avatar-tools")) return;
+    const tools = document.createElement("div");
+    tools.className = "katia-avatar-tools";
+    tools.setAttribute("aria-label", "Controles del tamaño y posición de Katia");
+    const controls = [
+      { label: "−", title: "Achicar a Katia", action: () => changeAvatarSize(-20) },
+      { label: "+", title: "Agrandar a Katia", action: () => changeAvatarSize(20) },
+      { label: "↺", title: "Restablecer posición y tamaño", action: resetAvatarLayout }
+    ];
+    controls.forEach(({ label, title, action }) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.title = title;
+      button.setAttribute("aria-label", title);
+      button.addEventListener("pointerdown", (event) => event.stopPropagation());
+      button.addEventListener("click", (event) => { event.stopPropagation(); action(); });
+      tools.appendChild(button);
+    });
+    wrap.appendChild(tools);
   }
 
   function buildUi() {
@@ -111,6 +223,8 @@
     canvas.id = "katiaLivLivCanvas";
     canvas.setAttribute("aria-label", "Katia, avatar animado 2.5D");
     wrap.appendChild(canvas);
+    addAvatarTools(wrap);
+    enableAvatarDragging(wrap);
     const oldAvatar = $("katiaAvatar");
     if (oldAvatar) {
       oldAvatar.hidden = true;
