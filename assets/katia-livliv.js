@@ -94,7 +94,7 @@
       @media(max-width:760px){
         .left{height:68px!important;min-height:68px!important;max-height:68px!important;grid-template-columns:0 minmax(0,1fr)!important;grid-template-rows:1fr auto!important;column-gap:0!important}
         .orb-area{width:0!important;height:0!important;min-height:0!important;max-height:0!important;overflow:visible!important}
-        .katia-avatar-wrap{position:fixed!important;left:8px!important;bottom:calc(72px + env(safe-area-inset-bottom))!important;z-index:45!important;width:76px!important;height:92px!important;max-width:76px!important;max-height:92px!important;margin:0!important;animation:none!important;pointer-events:none!important}
+        .katia-avatar-wrap{position:fixed!important;left:72px!important;top:68px!important;bottom:auto!important;z-index:45!important;width:31px!important;height:37px!important;max-width:31px!important;max-height:37px!important;margin:0!important;animation:none!important;pointer-events:none!important}
         .katia-avatar-wrap:before,.katia-avatar-wrap:after{display:none!important}
         #katiaLivLivCanvas{pointer-events:none!important}
         .chat-top,.composer{position:relative;z-index:46}
